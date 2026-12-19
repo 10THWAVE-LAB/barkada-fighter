@@ -48,20 +48,35 @@ kbd{background:#0a0d1c;border:1px solid var(--line);border-bottom-width:3px;padd
 #fightScreen{display:none}
 .stageWrap{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:16px;overflow:hidden;border:2px solid var(--line);box-shadow:0 18px 40px rgba(0,0,0,.55)}
 canvas{width:100%;height:100%;display:block}
-.hud{position:absolute;top:0;left:0;right:0;padding:10px 12px;display:flex;gap:10px;align-items:flex-start;pointer-events:none}
-.hpbox{flex:1}
-.hpname{display:flex;justify-content:space-between;font-weight:900;font-style:italic;font-size:clamp(12px,2.4vw,19px);text-shadow:0 2px 4px #000}
-.wins{color:var(--acc);letter-spacing:3px}
-.hptr{height:clamp(12px,2.6vw,20px);background:rgba(0,0,0,.65);border:2px solid #e5e7eb;border-radius:6px;overflow:hidden;transform:skewX(-12deg)}
-.hpbox.r .hptr{transform:skewX(12deg)}
-.hpfill{height:100%;background:linear-gradient(180deg,#fef08a,#facc15 45%,#eab308);transition:width .18s}
-.hpdmg{height:100%;background:#ef4444;transition:width .7s .25s}
-.enbar{height:8px;margin-top:4px;background:rgba(0,0,0,.65);border:1px solid #93c5fd;border-radius:5px;overflow:hidden;transform:skewX(-12deg)}
-.hpbox.r .enbar{transform:skewX(12deg)}
+.hud{position:absolute;top:0;left:0;right:0;padding:8px 10px 0;display:flex;gap:6px;align-items:flex-start;pointer-events:none;filter:drop-shadow(0 3px 5px rgba(0,0,0,.55))}
+.portrait{flex:0 0 auto;width:clamp(50px,9vw,88px);height:clamp(52px,9.4vw,92px);overflow:hidden;position:relative;background:radial-gradient(120% 120% at 30% 10%,#475569,#0f172a 75%);border:2px solid rgba(255,255,255,.9);clip-path:polygon(0 0,100% 0,88% 100%,0 100%)}
+.portrait.r{clip-path:polygon(0 0,100% 0,100% 100%,12% 100%)}
+.portrait img{position:absolute;left:50%;top:-4%;width:118%;transform:translateX(-50%);filter:drop-shadow(0 3px 3px rgba(0,0,0,.6))}
+.portrait.r img{transform:translateX(-50%) scaleX(-1)}
+.hpbox{flex:1;min-width:0;padding-top:2px}
+.hplabel{display:flex;justify-content:space-between;align-items:flex-end;font-weight:900;font-style:italic;font-size:clamp(10px,1.9vw,16px);letter-spacing:.5px;text-shadow:0 2px 3px #000,0 0 6px #000}
+.hplabel .who{color:#fff}.hplabel .who b{color:#ff3b30}
+.hpbox.r .hplabel{flex-direction:row-reverse}
+.winTxt{color:#fff;font-size:clamp(9px,1.6vw,14px)}
+.hptr{height:clamp(14px,2.9vw,24px);background:#450a0a;border:2px solid #f8fafc;overflow:hidden;transform:skewX(-14deg);box-shadow:inset 0 0 0 2px #111827}
+.hpbox.r .hptr{transform:skewX(14deg)}
+.hpfill{height:100%;background:linear-gradient(90deg,#dc2626,#f97316 38%,#facc15 72%,#fef08a);transition:width .18s;box-shadow:inset 0 3px 0 rgba(255,255,255,.55),inset 0 -5px 0 rgba(0,0,0,.25)}
+.hpbox.r .hpfill{background:linear-gradient(90deg,#fef08a,#facc15 28%,#f97316 62%,#dc2626)}
+.hpdmg{height:100%;background:linear-gradient(180deg,#991b1b,#7f1d1d);transition:width .7s .25s}
+.hpmeta{display:flex;justify-content:space-between;align-items:flex-start;margin-top:1px}
+.hpbox.r .hpmeta{flex-direction:row-reverse}
+.scriptName{font-family:"Brush Script MT","Segoe Script",cursive;font-size:clamp(20px,4vw,38px);line-height:1;font-weight:700;font-style:italic;color:#fff;text-shadow:0 2px 0 #111827,0 4px 8px #000;transform:rotate(-3deg)}
+.hpbox.r .scriptName{transform:rotate(3deg)}
+.wins{color:#facc15;letter-spacing:4px;font-size:clamp(11px,2vw,17px);text-shadow:0 2px 3px #000;padding-top:4px}
+.enbar{height:7px;margin-top:3px;background:rgba(0,0,0,.65);border:1px solid #93c5fd;overflow:hidden;transform:skewX(-14deg)}
+.hpbox.r .enbar{transform:skewX(14deg)}
 .enfill{height:100%;background:linear-gradient(90deg,#2563eb,#22d3ee);transition:width .15s}
 .enfill.full{background:linear-gradient(90deg,#f59e0b,#fde047);animation:pulse .5s infinite alternate}
 @keyframes pulse{from{filter:brightness(1)}to{filter:brightness(1.6)}}
-.timer{flex:0 0 auto;background:rgba(0,0,0,.7);border:2px solid #e5e7eb;border-radius:10px;font-size:clamp(18px,4vw,32px);font-weight:900;padding:2px 12px;min-width:64px;text-align:center}
+.timerBox{flex:0 0 auto;text-align:center;margin-top:-2px}
+.koLabel{font-weight:900;font-style:italic;font-size:clamp(12px,2.4vw,20px);line-height:1;color:#fff;text-shadow:0 2px 0 #dc2626,0 3px 6px #000;letter-spacing:1px}
+.timer{background:rgba(0,0,0,.82);border:3px solid #f8fafc;font-size:clamp(24px,5vw,44px);font-weight:900;line-height:1.05;padding:1px 10px;min-width:clamp(58px,10vw,92px);text-align:center;clip-path:polygon(8% 0,92% 0,100% 100%,0 100%);text-shadow:0 3px 0 #7f1d1d}
+@media(max-width:560px){.hud{padding:6px 6px 0;gap:4px}.portrait{width:44px;height:48px}.scriptName{font-size:19px}.timer{padding:1px 6px}}
 #announce{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;font-size:clamp(38px,10vw,96px);font-weight:900;font-style:italic;color:#fff;text-shadow:0 4px 0 #9f1239,0 8px 24px #000;letter-spacing:2px;text-align:center}
 #combo{position:absolute;top:22%;font-size:clamp(20px,5vw,42px);font-weight:900;font-style:italic;color:#fde047;text-shadow:0 3px 0 #b45309,0 6px 16px #000;pointer-events:none;display:none}
 .topBtns{display:flex;gap:8px;justify-content:center;margin:10px 0}
@@ -114,13 +129,17 @@ canvas{width:100%;height:100%;display:block}
   <div class="stageWrap" id="stageWrap">
     <canvas id="cv" width="960" height="540"></canvas>
     <div class="hud">
-      <div class="hpbox"><div class="hpname"><span id="n1"></span><span class="wins" id="w1"></span></div>
+      <div class="portrait" id="port1"><img id="pimg1" alt=""></div>
+      <div class="hpbox"><div class="hplabel"><span class="who"><b>&#9656;</b> <span id="lab1">PLAYER 1</span></span><span class="winTxt" id="win1"></span></div>
         <div class="hptr" style="position:relative"><div class="hpdmg" id="d1" style="position:absolute;inset:0"></div><div class="hpfill" id="h1" style="position:relative"></div></div>
+        <div class="hpmeta"><span class="scriptName" id="n1"></span><span class="wins" id="w1"></span></div>
         <div class="enbar"><div class="enfill" id="e1"></div></div></div>
-      <div class="timer" id="timer">99</div>
-      <div class="hpbox r"><div class="hpname"><span class="wins" id="w2"></span><span id="n2"></span></div>
+      <div class="timerBox"><div class="koLabel">K.O.</div><div class="timer" id="timer">99</div></div>
+      <div class="hpbox r"><div class="hplabel"><span class="who"><span id="lab2">CPU</span> <b>&#9666;</b></span><span class="winTxt" id="win2"></span></div>
         <div class="hptr" style="position:relative"><div class="hpdmg" id="d2" style="position:absolute;inset:0;right:0;left:auto"></div><div class="hpfill" id="h2" style="position:relative;margin-left:auto"></div></div>
+        <div class="hpmeta"><span class="scriptName" id="n2"></span><span class="wins" id="w2"></span></div>
         <div class="enbar"><div class="enfill" id="e2" style="margin-left:auto"></div></div></div>
+      <div class="portrait r" id="port2"><img id="pimg2" alt=""></div>
     </div>
     <div id="combo"></div><div id="announce"></div>
   </div>
@@ -235,7 +254,10 @@ function startMatch(){wins=[0,0];roundNum=1;startRound();
   window.scrollTo({top:0,behavior:'smooth'});}
 function startRound(){pressAt[0]={};pressAt[1]={};F=[mkFighter(pick[0],0),mkFighter(pick[1],1)];projs=[];parts=[];floats=[];beams=[];
   timer=99;phase='intro';phaseT=2.0;combo={n:0,who:-1,t:0};
-  $('#n1').textContent=CH[pick[0]].name;$('#n2').textContent=CH[pick[1]].name+(mode==='cpu'?' (CPU)':'');
+  $('#n1').textContent=CH[pick[0]].name;$('#n2').textContent=CH[pick[1]].name;
+  $('#lab1').textContent='PLAYER 1';$('#lab2').textContent=mode==='cpu'?'CPU':'PLAYER 2';
+  [0,1].forEach(i=>{$('#pimg'+(i+1)).src=`assets/sprites/${CH[pick[i]].id}/idle0.webp`;
+    $('#port'+(i+1)).style.background=`radial-gradient(120% 120% at 30% 10%,${CH[pick[i]].color},#0f172a 78%)`;});
   announce('ROUND '+roundNum);beep(440,.15,'square',.15);updateHUD();}
 function announce(t,hold){const a=$('#announce');a.textContent=t;a.style.display='flex';
   clearTimeout(announce._t);if(hold!==0)announce._t=setTimeout(()=>a.style.display='none',hold||1100);}
@@ -402,7 +424,8 @@ function updateHUD(){
   [0,1].forEach(i=>{const pct=Math.max(0,F[i].hp/F[i].max*100);
     $('#h'+(i+1)).style.width=pct+'%';$('#d'+(i+1)).style.width=pct+'%';
     const e=$('#e'+(i+1));e.style.width=F[i].en+'%';e.classList.toggle('full',F[i].en>=100);
-    $('#w'+(i+1)).textContent='●'.repeat(wins[i])+'○'.repeat(Math.max(0,2-wins[i]));});
+    $('#w'+(i+1)).textContent='●'.repeat(wins[i])+'○'.repeat(Math.max(0,2-wins[i]));
+    $('#win'+(i+1)).textContent=wins[i]?wins[i]+' WIN':'';});
   $('#timer').textContent=Math.max(0,Math.ceil(timer));}
 function update(dt){
   if(paused||phase==='menu'||!F.length)return;
