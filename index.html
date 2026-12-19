@@ -193,7 +193,7 @@ const CH=[
 {id:'gro',sleeve:'#245c46',name:'GRO',color:'#34d399',hp:100,spd:1.0,pow:1.0,skill:{name:'Sonic Boom',type:'proj',dmg:13,desc:'Blasts sonic rings from his headset.'},ult:'Bass Drop Blast'},
 {id:'dave',sleeve:'#14161c',name:'DAVE',color:'#818cf8',hp:110,spd:.9,pow:1.15,skill:{name:'Kraken Grab',type:'grab',dmg:16,desc:'A kraken tentacle grabs and slams the enemy up close.'},ult:'Release the Kraken'},
 {id:'stevene',sleeve:'#1b2436',name:'STEVENE',color:'#60a5fa',hp:95,spd:1.2,pow:1.0,skill:{name:'Lightning Rush',type:'rush',dmg:15,desc:'Dashes in with a lightning-fast multi-hit rush.'},ult:'Thunder God Combo'}];
-const FRAMES=['idle0','idle1','idle2','idle3','walk0','walk1','walk2','walk3','run0','run1','run2','run3','jump0','jump1','punch0','punch1','block'];
+const FRAMES=['idle0','idle1','idle2','idle3','walk0','walk1','walk2','walk3','run0','run1','run2','run3','jump0','jump1','punch0','punch1','block','stance'];
 const imgs={};
 CH.forEach(c=>{imgs[c.id]={};FRAMES.forEach(f=>{const i=new Image();i.src=`assets/sprites/${c.id}/${f}.webp`;imgs[c.id][f]=i})});
 let mode='cpu',diff=1,stage=3,pick=[0,8],activeSlot=0,detailIdx=0;
@@ -206,16 +206,16 @@ const $=s=>document.querySelector(s);
 function renderGrid(){
   $('#grid').innerHTML=CH.map((c,i)=>`<button class="card ${pick[0]===i?'sel1':''} ${pick[1]===i?'sel2':''}" data-i="${i}">
     <span class="tag tag1">P1</span><span class="tag tag2">${mode==='cpu'?'CPU':'P2'}</span>
-    <img src="assets/sprites/${c.id}/idle0.webp" alt="${c.name}"><div class="nm" style="color:${c.color}">${c.name}</div>
+    <img src="assets/sprites/${c.id}/stance.webp" alt="${c.name}"><div class="nm" style="color:${c.color}">${c.name}</div>
     <div class="sk">${c.skill.name}</div></button>`).join('');
   document.querySelectorAll('.card').forEach(el=>el.onclick=()=>{const i=+el.dataset.i;pick[activeSlot]=i;detailIdx=i;
     if(activeSlot===0)activeSlot=1; syncSelect();});
-  [0,1].forEach(s=>{const el=$('#slot'+(s+1));el.querySelector('img').src=`assets/sprites/${CH[pick[s]].id}/idle0.webp`;
+  [0,1].forEach(s=>{const el=$('#slot'+(s+1));el.querySelector('img').src=`assets/sprites/${CH[pick[s]].id}/stance.webp`;
     el.querySelector('b').textContent=CH[pick[s]].name;el.classList.toggle('on',activeSlot===s);});
   $('#slot2lbl').textContent=(mode==='cpu'?'CPU':'PLAYER 2')+' — tap to choose';
   const c=CH[detailIdx];
   const bar=(l,v,col)=>`<div class="stat"><i>${l}</i><div class="tr"><div class="fl" style="width:${v}%;background:${col}"></div></div></div>`;
-  $('#detail').innerHTML=`<img src="assets/sprites/${c.id}/idle0.webp" alt="">
+  $('#detail').innerHTML=`<img src="assets/sprites/${c.id}/stance.webp" alt="">
    <div style="flex:1;min-width:200px"><h2 style="color:${c.color}">${c.name}</h2>
    <p><b style="color:var(--txt)">SKILL — ${c.skill.name}:</b> ${c.skill.desc}</p>
    <p><b style="color:#fde047">ULTIMATE — ${c.ult}</b> (full energy bar)</p>
@@ -617,7 +617,7 @@ function frameFor(f){
   if(f.y<GROUND-4)return f.vy<0?'jump0':'jump1';
   if(f.dashT>0)return'run'+(Math.floor(f.animT*16)%4);
   if(f.moving)return (Math.abs(f.vx)>330?'run':'walk')+(Math.floor(f.animT*11)%4);
-  return'idle'+(Math.floor(f.animT*4)%4);}
+  return'stance';}
 function drawGuard(f){
   // impact star on the guarding fists when a hit is blocked (pose itself is block.webp)
   if(f.blockT<=0)return;
@@ -639,6 +639,7 @@ function drawFighter(f){
   else if(f.stun>0)ctx.rotate(Math.sin(f.animT*30)*.05);
   else if(f.blocking)ctx.rotate(-f.face*.045);
   ctx.scale(f.face,1);
+  if(frameFor(f)==='stance'&&f.y>=GROUND-1){const b=Math.sin(f.animT*9);ctx.translate(0,b*3);ctx.scale(1,.985+b*.015);}
   if(f.blocking){ctx.translate(0,7);ctx.scale(1,.965);}        // guard crouch
   if(f.landT>0&&f.y>=GROUND-1)ctx.scale(1.05,.94);               // landing squash
   if(f.invuln>0&&f.dashT>0)ctx.globalAlpha=.75;
