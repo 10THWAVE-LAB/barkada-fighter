@@ -194,7 +194,7 @@ const CH=[
 {id:'gro',sleeve:'#245c46',name:'GRO',color:'#34d399',hp:100,spd:1.0,pow:1.0,skill:{name:'Sonic Boom',type:'proj',dmg:13,desc:'Blasts sonic rings from his headset.'},ult:'Bass Drop Blast'},
 {id:'dave',sleeve:'#14161c',name:'DAVE',color:'#818cf8',hp:110,spd:.9,pow:1.15,skill:{name:'Kraken Grab',type:'grab',dmg:16,desc:'A kraken tentacle grabs and slams the enemy up close.'},ult:'Release the Kraken'},
 {id:'stevene',sleeve:'#1b2436',name:'STEVENE',color:'#60a5fa',hp:95,spd:1.2,pow:1.0,skill:{name:'Lightning Rush',type:'rush',dmg:15,desc:'Dashes in with a lightning-fast multi-hit rush.'},ult:'Thunder God Combo'}];
-const FRAMES=['idle0','idle1','idle2','idle3','walk0','walk1','walk2','walk3','run0','run1','run2','run3','jump0','jump1','punch0','punch1','block','stance'];
+const FRAMES=['idle0','idle1','idle2','idle3','walk0','walk1','walk2','walk3','run0','run1','run2','run3','jump0','jump1','punch0','punch1','block','stance','defeated'];
 const imgs={};
 CH.forEach(c=>{imgs[c.id]={};FRAMES.forEach(f=>{const i=new Image();i.src=`assets/sprites/${c.id}/${f}.webp`;imgs[c.id][f]=i})});
 let mode='cpu',diff=1,stage=3,pick=[0,8],activeSlot=0,detailIdx=0;
@@ -458,13 +458,13 @@ function bodyCollision(){
     else{if(a.vx<0&&a.dashT<=0)a.vx=0;if(b.vx>0&&b.dashT<=0)b.vx=0;}}
 }
 function endRound(winner,loser){
-  if(phase!=='fight')return;phase='ko';phaseT=2.6;loser.dead=true;loser.vy=-380;loser.vx=winner.face*260;
+  if(phase!=='fight')return;phase='ko';phaseT=3.4;loser.dead=true;loser.blocking=false;loser.moving=0;loser.atkT=0;loser.vy=-300;loser.vx=winner.face*230;
   wins[F.indexOf(winner)]++;announce('K.O.!',1800);sfx('ko');shake=14;
   sparks(loser.x,loser.y-130,'#fde047',50,420);updateHUD();}
 function timeUp(){if(phase!=='fight')return;
   const w=F[0].hp===F[1].hp?null:(F[0].hp>F[1].hp?F[0]:F[1]);
-  phase='ko';phaseT=2.6;
-  if(w){wins[F.indexOf(w)]++;announce('TIME UP!',1600);}else announce('DRAW!',1600);
+  phase='ko';phaseT=3.4;
+  if(w){wins[F.indexOf(w)]++;const loser=F[1-F.indexOf(w)];loser.dead=true;loser.blocking=false;loser.moving=0;announce('TIME UP!',1600);}else announce('DRAW!',1600);
   updateHUD();}
 function updateHUD(){
   if(!F.length)return;
@@ -664,7 +664,7 @@ function drawStage(){
   drawStoneFloor();
 }
 function frameFor(f){
-  if(f.dead)return'jump1';
+  if(f.dead)return f.y<GROUND-4?'jump1':'defeated';
   if(f.blocking)return'block';
   if(f.atkT>0)return f.atkT>.16?'punch0':'punch1';
   if(f.y<GROUND-4)return f.vy<0?'jump0':'jump1';
@@ -691,23 +691,24 @@ function drawFighter(f){
   // Upright poses share one height; crouched/tucked poses are shorter in
   // bounding box but NOT bigger-bodied. Stance height is per character
   // because each unique posture crouches a different amount.
-  const STANCE_H={matres:158,cantago:178,kyle:202,chester:188,xyron:196,jude:182,johndave:188,gro:182,dave:182,stevene:168};
+  const STANCE_H={matres:130,cantago:146,kyle:166,chester:154,xyron:161,jude:149,johndave:154,gro:149,dave:149,stevene:138};
   const hgt=fr==='stance'?STANCE_H[f.c.id]
-    :fr.startsWith('walk')?202
-    :fr.startsWith('jump')?168
-    :fr.startsWith('run')?186
-    :fr.startsWith('punch')?190
-    :fr==='block'?194:200;
+    :fr==='defeated'?120
+    :fr.startsWith('walk')?166
+    :fr.startsWith('jump')?138
+    :fr.startsWith('run')?153
+    :fr.startsWith('punch')?156
+    :fr==='block'?159:164;
   const wid=hgt*img.naturalWidth/img.naturalHeight;
-  ctx.save();ctx.translate(f.x,f.y);
-  if(f.dead)ctx.rotate(-f.face*.5);
+  ctx.save();ctx.translate(f.x,f.y+16); // feet ON the stone floor (shadow line GROUND+16)
+  if(f.dead&&f.y<GROUND-4)ctx.rotate(-f.face*.35); // airborne KO tumble; grounded = sitting defeated, no rotation
   else if(f.stun>0)ctx.rotate(Math.sin(f.animT*30)*.05);
   else if(f.blocking)ctx.rotate(-f.face*.045);
   ctx.scale(f.face,1);
   if(fr==='stance'&&f.y>=GROUND-1){const t=f.animT*7.2+f.idleSeed,b=Math.sin(t);
-    ctx.translate(Math.sin(t*.5)*3,b*5-2);ctx.rotate(Math.sin(t)*.018);ctx.scale(1+b*.012,.982+b*.018);}
+    ctx.translate(Math.sin(t*.5)*2,0);ctx.rotate(Math.sin(t)*.018);ctx.scale(1+b*.012,.982+b*.018);}
   if(fr.startsWith('walk')&&f.y>=GROUND-1){const b=Math.abs(Math.sin(f.walkPhase*Math.PI));
-    ctx.translate(0,-b*3);ctx.rotate((f.moving===f.face?.02:-.015));}
+    ctx.translate(0,-b*2);ctx.rotate((f.moving===f.face?.02:-.015));}
   if(f.blocking){ctx.translate(0,7);ctx.scale(1,.965);}        // guard crouch
   if(f.landT>0&&f.y>=GROUND-1)ctx.scale(1.05,.94);               // landing squash
   if(f.invuln>0&&f.dashT>0)ctx.globalAlpha=.75;
@@ -717,7 +718,7 @@ function drawFighter(f){
   if(f.blocking)drawGuard(f);
   ctx.restore();
   if(f.en>=100&&phase==='fight'){ctx.fillStyle='#fde047';ctx.font='900 15px system-ui';ctx.textAlign='center';
-    ctx.fillText('ULT READY',f.x,f.y-232+Math.sin(performance.now()/160)*3);}
+    ctx.fillText('ULT READY',f.x,f.y-178+Math.sin(performance.now()/160)*3);}
 }
 function draw(){
   ctx.clearRect(0,0,W,H);ctx.save();
