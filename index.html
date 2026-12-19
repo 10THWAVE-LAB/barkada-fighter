@@ -318,6 +318,48 @@ html,body{overscroll-behavior:none}
  #charScreen .sfvHead{flex-wrap:wrap}
  #charScreen .sfvHead>div{order:3;flex:1 1 100%}
  #charStageChip{margin-left:auto}}
+/* MOBILE LANDSCAPE MENU + PORTRAIT ROTATE PROMPT */
+#rotatePrompt{display:none}
+@media(orientation:landscape) and (max-height:520px){
+ .overlay{padding:calc(6px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left))}
+ #menuScreen{justify-content:center;overflow:hidden;padding-top:calc(6px + env(safe-area-inset-top))}
+ #menuScreen .logo{font-size:clamp(30px,9.5vh,42px)}
+ #menuScreen .sub{font-size:10px;margin-top:2px}
+ .menuBtns{gap:8px;margin:10px 0 2px;width:min(640px,78vw)}
+ .menuBtn{min-height:54px;padding:6px 30px 6px 24px;gap:16px;font-size:clamp(26px,7.5vh,34px)}
+ .menuBtn .btnIcon{width:40px;height:40px}
+ .menuBtn small{margin-top:3px;font-size:9.5px;letter-spacing:1.1px}
+ .fighterStrip{width:min(980px,97vw);gap:5px;margin-top:12px;padding:9px 16px 15px}
+ .fighterStrip img{height:52px}
+ .fighterStrip button{padding:3px 1px 4px}
+ .fighterStrip button.sel::after{bottom:-12px;border-top-width:9px}
+ .menuFoot{margin-top:-11px;padding:5px 26px;font-size:10.5px;letter-spacing:1.4px}
+ #loadingScreen .logo{font-size:clamp(32px,10vh,46px)}
+ .loadBar{margin:16px 0 7px}
+ #pressStart{margin-top:12px;font-size:32px}
+ #loadTip{margin-top:8px}
+ .setPanel{margin-top:8px;padding:12px 16px 10px}
+ .setPanel h2{font-size:24px}
+ .setRow{padding:8px 2px}
+}
+@media(orientation:portrait) and (max-width:700px){
+ body:not(.rotateDismissed) #rotatePrompt{display:flex;position:fixed;inset:0;z-index:200;flex-direction:column;
+  align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;
+  background:linear-gradient(180deg,rgba(5,8,20,.72),rgba(5,8,20,.94)),url(assets/stages/ormoc-sign-anime.webp) center/cover no-repeat #0b0e1a}
+ #rotatePrompt .logo{font-size:40px}
+ .rotatePhone{width:64px;height:112px;border:5px solid #f8fafc;border-radius:14px;position:relative;margin:10px 0 2px;
+  background:linear-gradient(180deg,#1d2c63,#0b0e1a);box-shadow:0 14px 34px rgba(0,0,0,.65);
+  animation:rotatePhone 1.8s ease-in-out infinite}
+ .rotatePhone::after{content:'';position:absolute;left:50%;bottom:7px;width:22px;height:5px;border-radius:99px;
+  background:#f8fafc;transform:translateX(-50%)}
+ @keyframes rotatePhone{0%,18%{transform:rotate(0)}55%,82%{transform:rotate(90deg)}100%{transform:rotate(0)}}
+ #rotatePrompt h2{margin:0;font-size:30px;font-weight:900;font-style:italic;letter-spacing:1px;
+  text-shadow:0 3px 0 #9f1239,0 6px 18px #000}
+ #rotatePrompt p{margin:0;color:#e2e8f0;font-weight:700;line-height:1.55;max-width:320px}
+ #rotateGo{margin-top:6px;border:0;border-radius:14px;padding:14px 26px;font-size:19px;font-weight:900;font-style:italic;
+  color:#fff;background:linear-gradient(180deg,#ff6b6b,#e11d48 55%,#9f1239);box-shadow:0 6px 0 #6d0a26}
+ #rotateSkip{background:none;border:0;color:var(--mut);font-weight:800;font-size:13px;letter-spacing:1px;padding:8px}
+}
 </style></head><body>
 <section class="overlay" id="loadingScreen">
   <div class="logo">BARKADA FIGHTER</div>
@@ -527,6 +569,15 @@ html,body{overscroll-behavior:none}
 </section>
 </div>
 
+<div id="rotatePrompt" role="dialog" aria-label="Rotate phone to landscape">
+  <div class="logo">BARKADA FIGHTER</div>
+  <div class="rotatePhone" aria-hidden="true"></div>
+  <h2>ROTATE PHONE</h2>
+  <p>I-landscape ang phone bai &mdash; ingana ang menu ug controls sa mobile game.</p>
+  <button id="rotateGo">LANDSCAPE NA</button>
+  <button id="rotateSkip">PADAYON GIHAPON</button>
+</div>
+
 <script src="assets/peerjs.min.js"></script>
 <script>
 const CH=[
@@ -684,6 +735,8 @@ $('#rematchBtn').onclick=()=>{if(mode==='guest'){netSend({t:'rematch'});announce
 $('#backBtn').onclick=()=>{if(isOnline()){netSend({t:'lobby'});enterLobby();}else showCharSelect();};
 $('#pauseBtn').onclick=e=>{if(mode==='guest'){netSend({t:'pause'});return;}paused=!paused;e.target.textContent=paused?'Resume':'Pause';if(paused)announce('PAUSED',0);else $('#announce').style.display='none';};
 $('#fsBtn').onclick=async()=>{try{await document.documentElement.requestFullscreen();}catch(e){}try{await screen.orientation.lock('landscape');}catch(e){}};
+$('#rotateGo').onclick=async()=>{try{await document.documentElement.requestFullscreen();}catch(e){}try{await screen.orientation.lock('landscape');}catch(e){}};
+$('#rotateSkip').onclick=()=>document.body.classList.add('rotateDismissed');
 
 const keys={};const pressAt=[{},{}];
 const KEYMAP={w:[0,'jump'],' ':[0,'jump'],f:[0,'light'],r:[0,'kick'],g:[0,'heavy'],h:[0,'skill'],j:[0,'ult'],
