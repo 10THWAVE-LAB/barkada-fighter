@@ -431,17 +431,67 @@ function update(dt){
   shake*=Math.pow(.001,dt);if(shake<.1)shake=0;
 }
 /* ---------- DRAW ---------- */
+
+/* Pixelated stone battleground floor drawn over every stage (photo + drawn) */
+function drawStoneFloor(){
+  const rows=[0,9,20,34,52,78];               // perspective row boundaries below GROUND
+  const tints=['#6b7280','#5b6472','#4b5563','#3f4756','#343c4a'];
+  const lights=['#9ca3af','#8b95a5','#7c8698','#687386','#565f70'];
+  const darks=['#374151','#2f3745','#28303d','#222936','#1b212d'];
+  // base slab
+  ctx.fillStyle='#232a36';ctx.fillRect(0,GROUND,W,H-GROUND);
+  for(let r=0;r<rows.length-1;r++){
+    const y0=GROUND+rows[r],y1=GROUND+rows[r+1],rh=y1-y0;
+    const tw=64+r*28, off=(r%2)?-tw/2:0;
+    for(let x=off,i=0;x<W+tw;x+=tw,i++){
+      const seed=(r*37+i*17)%5;
+      // stone tile body (chunky 4px pixel steps on the bevel)
+      ctx.fillStyle=tints[(seed+r)%5];ctx.fillRect(x+2,y0+2,tw-4,rh-3);
+      ctx.fillStyle=lights[(seed+r)%5];ctx.fillRect(x+2,y0+2,tw-4,Math.max(3,rh*.28|0));
+      ctx.fillStyle=darks[(seed+r)%5];ctx.fillRect(x+2,y1-Math.max(3,rh*.3|0),tw-4,Math.max(3,rh*.3|0)-1);
+      // pixel speckle / worn spots
+      ctx.fillStyle='rgba(255,255,255,.16)';
+      ctx.fillRect(x+8+((seed*13)%Math.max(8,tw-24)),y0+4+((seed*7)%Math.max(3,rh-8)),8,4);
+      ctx.fillStyle='rgba(0,0,0,.28)';
+      ctx.fillRect(x+14+((seed*19)%Math.max(8,tw-30)),y0+5+((seed*11)%Math.max(3,rh-9)),10,4);
+      // occasional crack (stepped pixels)
+      if((r+i)%4===1){ctx.fillStyle='rgba(10,12,18,.75)';
+        let cx=x+tw*.35,cy=y0+3;
+        for(let k=0;k<4;k++){ctx.fillRect(cx,cy,4,4);cx+=((k%2)?7:-5);cy+=Math.max(3,rh/4|0);}}
+      // mortar joints
+      ctx.fillStyle='#141922';ctx.fillRect(x,y0,3,rh);ctx.fillRect(x,y1-2,tw,2);
+    }
+  }
+  // bright worn top edge of the battleground slab
+  ctx.fillStyle='#c7cedb';ctx.fillRect(0,GROUND,W,4);
+  ctx.fillStyle='#8b95a5';for(let x=0;x<W;x+=32)ctx.fillRect(x,GROUND+4,20,4);
+  ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,GROUND+8,W,3);
+  // center arena ring etched on the stone
+  ctx.beginPath();ctx.ellipse(W/2,GROUND+46,300,24,0,0,7);
+  ctx.strokeStyle='rgba(255,209,102,.5)';ctx.lineWidth=4;ctx.stroke();ctx.lineWidth=1;
+}
+/* Strong, clearly visible ground shadow under each fighter (shrinks/fades in the air) */
+function drawShadow(f){
+  const air=Math.max(0,GROUND-f.y);
+  const sc=Math.max(.38,1-air/380);
+  const a=Math.max(.28,.72-air/620);
+  const cx=f.x+10*sc, cy=GROUND+16;
+  // soft outer pool
+  ctx.fillStyle=`rgba(0,0,0,${(a*.45).toFixed(3)})`;
+  ctx.beginPath();ctx.ellipse(cx,cy,86*sc,17*sc,0,0,7);ctx.fill();
+  // main shadow body
+  ctx.fillStyle=`rgba(0,0,0,${a.toFixed(3)})`;
+  ctx.beginPath();ctx.ellipse(cx,cy,64*sc,13*sc,0,0,7);ctx.fill();
+  // dark contact core right under the feet
+  ctx.fillStyle=`rgba(0,0,0,${Math.min(.92,a+.22).toFixed(3)})`;
+  ctx.beginPath();ctx.ellipse(f.x+4*sc,GROUND+13,40*sc,9*sc,0,0,7);ctx.fill();
+}
 function drawStage(){
   if(stage>=3){const im=stageImgs[stage];
     ctx.fillStyle={3:'#1b2a5e',4:'#7c2d12',5:'#3b2f4a',6:'#334155'}[stage]||'#111';ctx.fillRect(0,0,W,H);
     if(im&&im.complete&&im.naturalWidth){ctx.imageSmoothingEnabled=false;
       ctx.drawImage(im,0,0,W,H);ctx.imageSmoothingEnabled=true;}
-    // pixel ground line + arena ring so fighters read clearly on the photo stage
-    ctx.fillStyle=stage===6?'rgba(56,189,248,.9)':'rgba(255,176,32,.9)';
-    for(let x=0;x<W;x+=16)ctx.fillRect(x,GROUND,10,4);
-    ctx.beginPath();ctx.ellipse(W/2,GROUND+44,300,26,0,0,7);
-    ctx.strokeStyle=stage===3?'rgba(255,209,102,.55)':'rgba(255,255,255,.5)';
-    ctx.lineWidth=3;ctx.stroke();ctx.lineWidth=1;
+    drawStoneFloor();
     return;}
   const themes=[
     {sky:['#2b1055','#7597de','#ff9a5a'],sun:'#ffd166',far:'#3b2a63',near:'#1d1638',gnd:'#241a45',line:'#ffb020'},
@@ -466,12 +516,7 @@ function drawStage(){
     ctx.strokeStyle='rgba(255,255,255,.5)';for(let i=0;i<8;i++){ctx.beginPath();
       ctx.moveTo((i*160+((performance.now()/28)%160))-160,GROUND-42+(i%3)*13);
       ctx.lineTo((i*160+((performance.now()/28)%160))-80,GROUND-42+(i%3)*13);ctx.stroke();}}
-  // ground
-  ctx.fillStyle=t.gnd;ctx.fillRect(0,GROUND,W,H-GROUND);
-  ctx.fillStyle=t.line;ctx.fillRect(0,GROUND,W,4);
-  ctx.strokeStyle='rgba(255,255,255,.14)';ctx.lineWidth=2;
-  for(let i=0;i<=12;i++){ctx.beginPath();ctx.moveTo(i*80,GROUND+6);ctx.lineTo(i*80-40,H);ctx.stroke();}
-  ctx.beginPath();ctx.ellipse(W/2,GROUND+44,300,26,0,0,7);ctx.strokeStyle=t.line;ctx.globalAlpha=.5;ctx.stroke();ctx.globalAlpha=1;
+  drawStoneFloor();
 }
 function frameFor(f){
   if(f.dead)return'jump1';
@@ -495,8 +540,6 @@ function drawGuard(f){
 function drawFighter(f){
   let img=imgs[f.c.id][frameFor(f)];
   if(!img||!img.naturalWidth)img=imgs[f.c.id].idle0;
-  const air=Math.max(0,GROUND-f.y),sc=Math.max(.35,1-air/420);
-  ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.ellipse(f.x,GROUND+12,58*sc,11*sc,0,0,7);ctx.fill();
   if(!img||!img.complete||!img.naturalWidth)return;
   const hgt=218,wid=hgt*img.naturalWidth/img.naturalHeight;
   ctx.save();ctx.translate(f.x,f.y);
@@ -519,7 +562,7 @@ function draw(){
   ctx.clearRect(0,0,W,H);ctx.save();
   if(shake)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
   drawStage();
-  if(F.length){const order=[...F].sort((a,b)=>a.y-b.y);order.forEach(drawFighter);}
+  if(F.length){F.forEach(drawShadow);const order=[...F].sort((a,b)=>a.y-b.y);order.forEach(drawFighter);}
   // beams
   beams.forEach(b=>{ctx.save();ctx.globalAlpha=Math.min(1,b.t*4);
     if(b.tentacle){ctx.strokeStyle=b.color;ctx.lineWidth=17;ctx.lineCap='round';ctx.beginPath();
