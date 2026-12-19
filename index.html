@@ -101,9 +101,9 @@ canvas{width:100%;height:100%;display:block}
     <button class="chip" id="randomBtn">RANDOM CPU</button>
   </div>
   <button class="fightBtn" id="startBtn">FIGHT!</button>
-  <p class="help"><span class="kb">P1: <kbd>A</kbd><kbd>D</kbd> move &bull; <kbd>W</kbd> jump &bull; <kbd>S</kbd> block &bull; <kbd>F</kbd> punch &bull; <kbd>G</kbd> heavy &bull; <kbd>H</kbd> skill &bull; <kbd>J</kbd> ultimate<br>
+  <p class="help"><span class="kb">P1: <kbd>A</kbd><kbd>D</kbd> move &bull; <kbd>W</kbd>/<kbd>Space</kbd> jump &bull; <kbd>S</kbd> block &bull; <kbd>F</kbd> punch &bull; <kbd>G</kbd> heavy &bull; <kbd>H</kbd> skill &bull; <kbd>J</kbd> ultimate<br>
   P2: <kbd>&larr;</kbd><kbd>&rarr;</kbd> move &bull; <kbd>&uarr;</kbd> jump &bull; <kbd>&darr;</kbd> block &bull; <kbd>,</kbd> punch &bull; <kbd>.</kbd> heavy &bull; <kbd>/</kbd> skill &bull; <kbd>Shift</kbd> ultimate<br></span>
-  Skill needs 25 energy. Ultimate needs a full 100 energy bar. Blocking cuts damage a lot.</p>
+  Skill needs 25 energy. Ultimate needs a full 100 energy bar. JUMP to hop (hold direction to jump forward/back, punch in the air!). BLOCK raises both hands to guard — or hold away from the enemy like Street Fighter. Blocking cuts damage a lot.</p>
 </section>
 
 <section id="fightScreen">
@@ -160,17 +160,17 @@ canvas{width:100%;height:100%;display:block}
 
 <script>
 const CH=[
-{id:'matres',name:'MATRES',color:'#a78bfa',hp:100,spd:1.0,pow:1.0,skill:{name:'Shadow Suit Dash',type:'dash',dmg:14,desc:'Vanishes forward in a shadow dash and slashes through the enemy.'},ult:'Midnight Execution'},
-{id:'cantago',name:'CANTAGO',color:'#f8fafc',hp:95,spd:1.15,pow:.95,skill:{name:'Cap Tornado',type:'proj',dmg:12,desc:'Throws his cap as a spinning tornado projectile.'},ult:'Super Cap Cyclone'},
-{id:'kyle',name:'KYLE',color:'#4ade80',hp:100,spd:1.05,pow:.95,skill:{name:'Leaf Cyclone',type:'proj',dmg:13,desc:'Launches a swirling cyclone of razor leaves.'},ult:'Forest Tempest'},
-{id:'chester',name:'CHESTER',color:'#38bdf8',hp:105,spd:.95,pow:1.05,skill:{name:'Ormoc Wave',type:'wave',dmg:15,desc:'Sends a glowing wave rolling along the ground.'},ult:'Tsunami of Ormoc'},
-{id:'xyron',name:'XYRON',color:'#fb7185',hp:95,spd:1.0,pow:1.1,skill:{name:'Prism Beam',type:'beam',dmg:14,desc:'Fires a rainbow prism beam straight ahead.'},ult:'Rainbow Overdrive'},
-{id:'jude',name:'JUDE',color:'#2dd4bf',hp:105,spd:.95,pow:1.05,skill:{name:'Tidal Slam',type:'wave',dmg:15,desc:'Summons a beach tidal wave that crashes forward.'},ult:'King Tide'},
-{id:'johndave',name:'JOHNDAVE',color:'#facc15',hp:90,spd:1.1,pow:1.0,skill:{name:'Solar Flare',type:'stun',dmg:8,desc:'Blinds the enemy with a solar flare and stuns them open.'},ult:'Supernova Shades'},
-{id:'gro',name:'GRO',color:'#34d399',hp:100,spd:1.0,pow:1.0,skill:{name:'Sonic Boom',type:'proj',dmg:13,desc:'Blasts sonic rings from his headset.'},ult:'Bass Drop Blast'},
-{id:'dave',name:'DAVE',color:'#818cf8',hp:110,spd:.9,pow:1.15,skill:{name:'Kraken Grab',type:'grab',dmg:16,desc:'A kraken tentacle grabs and slams the enemy up close.'},ult:'Release the Kraken'},
-{id:'stevene',name:'STEVENE',color:'#60a5fa',hp:95,spd:1.2,pow:1.0,skill:{name:'Lightning Rush',type:'rush',dmg:15,desc:'Dashes in with a lightning-fast multi-hit rush.'},ult:'Thunder God Combo'}];
-const FRAMES=['idle0','idle1','idle2','idle3','walk0','walk1','walk2','walk3','run0','run1','run2','run3','jump0','jump1','punch0','punch1'];
+{id:'matres',sleeve:'#1a1a1e',name:'MATRES',color:'#a78bfa',hp:100,spd:1.0,pow:1.0,skill:{name:'Shadow Suit Dash',type:'dash',dmg:14,desc:'Vanishes forward in a shadow dash and slashes through the enemy.'},ult:'Midnight Execution'},
+{id:'cantago',sleeve:'#171717',name:'CANTAGO',color:'#f8fafc',hp:95,spd:1.15,pow:.95,skill:{name:'Cap Tornado',type:'proj',dmg:12,desc:'Throws his cap as a spinning tornado projectile.'},ult:'Super Cap Cyclone'},
+{id:'kyle',sleeve:'#1e7a46',name:'KYLE',color:'#4ade80',hp:100,spd:1.05,pow:.95,skill:{name:'Leaf Cyclone',type:'proj',dmg:13,desc:'Launches a swirling cyclone of razor leaves.'},ult:'Forest Tempest'},
+{id:'chester',sleeve:'#151515',name:'CHESTER',color:'#38bdf8',hp:105,spd:.95,pow:1.05,skill:{name:'Ormoc Wave',type:'wave',dmg:15,desc:'Sends a glowing wave rolling along the ground.'},ult:'Tsunami of Ormoc'},
+{id:'xyron',sleeve:'#6b7280',name:'XYRON',color:'#fb7185',hp:95,spd:1.0,pow:1.1,skill:{name:'Prism Beam',type:'beam',dmg:14,desc:'Fires a rainbow prism beam straight ahead.'},ult:'Rainbow Overdrive'},
+{id:'jude',sleeve:'#3f4756',name:'JUDE',color:'#2dd4bf',hp:105,spd:.95,pow:1.05,skill:{name:'Tidal Slam',type:'wave',dmg:15,desc:'Summons a beach tidal wave that crashes forward.'},ult:'King Tide'},
+{id:'johndave',sleeve:'#e8e4da',name:'JOHNDAVE',color:'#facc15',hp:90,spd:1.1,pow:1.0,skill:{name:'Solar Flare',type:'stun',dmg:8,desc:'Blinds the enemy with a solar flare and stuns them open.'},ult:'Supernova Shades'},
+{id:'gro',sleeve:'#245c46',name:'GRO',color:'#34d399',hp:100,spd:1.0,pow:1.0,skill:{name:'Sonic Boom',type:'proj',dmg:13,desc:'Blasts sonic rings from his headset.'},ult:'Bass Drop Blast'},
+{id:'dave',sleeve:'#14161c',name:'DAVE',color:'#818cf8',hp:110,spd:.9,pow:1.15,skill:{name:'Kraken Grab',type:'grab',dmg:16,desc:'A kraken tentacle grabs and slams the enemy up close.'},ult:'Release the Kraken'},
+{id:'stevene',sleeve:'#1b2436',name:'STEVENE',color:'#60a5fa',hp:95,spd:1.2,pow:1.0,skill:{name:'Lightning Rush',type:'rush',dmg:15,desc:'Dashes in with a lightning-fast multi-hit rush.'},ult:'Thunder God Combo'}];
+const FRAMES=['idle0','idle1','idle2','idle3','walk0','walk1','walk2','walk3','run0','run1','run2','run3','jump0','jump1','punch0','punch1','block'];
 const imgs={};
 CH.forEach(c=>{imgs[c.id]={};FRAMES.forEach(f=>{const i=new Image();i.src=`assets/sprites/${c.id}/${f}.webp`;imgs[c.id][f]=i})});
 let mode='cpu',diff=1,stage=0,pick=[0,8],activeSlot=0,detailIdx=0;
@@ -219,12 +219,12 @@ const cv=$('#cv'),ctx=cv.getContext('2d'),W=960,H=540,GROUND=462;
 let F=[],projs=[],parts=[],floats=[],beams=[],shake=0,roundNum=1,wins=[0,0],timer=99,phase='intro',phaseT=0,paused=false,lastT=0,combo={n:0,who:-1,t:0},flashT=0,flashTxt='';
 function mkFighter(ci,side){const c=CH[ci];return{ci,c,x:side?720:240,y:GROUND,vy:0,vx:0,face:side?-1:1,
   hp:c.hp,max:c.hp,en:30,state:'idle',stun:0,atkT:0,atkCd:0,skillCd:0,blocking:false,moving:0,animT:Math.random(),
-  dashT:0,dashHit:false,invuln:0,aiT:0,aiPlan:{},hurtT:0,dead:false};}
+  dashT:0,dashHit:false,invuln:0,aiT:0,aiPlan:{},hurtT:0,dead:false,jumpBuf:0,prevJump:false,blockT:0,landT:0};}
 function startMatch(){wins=[0,0];roundNum=1;startRound();
   $('#selectScreen').style.display='none';$('#fightScreen').style.display='block';
   $('#touch2').style.display=(mode==='2p'&&matchMedia('(pointer:coarse)').matches)?'flex':'none';
   window.scrollTo({top:0,behavior:'smooth'});}
-function startRound(){F=[mkFighter(pick[0],0),mkFighter(pick[1],1)];projs=[];parts=[];floats=[];beams=[];
+function startRound(){pressAt[0]={};pressAt[1]={};F=[mkFighter(pick[0],0),mkFighter(pick[1],1)];projs=[];parts=[];floats=[];beams=[];
   timer=99;phase='intro';phaseT=2.0;combo={n:0,who:-1,t:0};
   $('#n1').textContent=CH[pick[0]].name;$('#n2').textContent=CH[pick[1]].name+(mode==='cpu'?' (CPU)':'');
   announce('ROUND '+roundNum);beep(440,.15,'square',.15);updateHUD();}
@@ -235,34 +235,39 @@ $('#rematchBtn').onclick=startMatch;
 $('#backBtn').onclick=()=>{$('#fightScreen').style.display='none';$('#selectScreen').style.display='block';phase='menu';};
 $('#pauseBtn').onclick=e=>{paused=!paused;e.target.textContent=paused?'Resume':'Pause';if(paused)announce('PAUSED',0);else $('#announce').style.display='none';};
 
-const keys={};
-addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;
+const keys={};const pressAt=[{},{}];
+const KEYMAP={w:[0,'jump'],' ':[0,'jump'],f:[0,'light'],g:[0,'heavy'],h:[0,'skill'],j:[0,'ult'],
+  arrowup:[1,'jump'],',':[1,'light'],'.':[1,'heavy'],'/':[1,'skill'],shift:[1,'ult']};
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=true;
+  if(!e.repeat&&KEYMAP[k])pressAt[KEYMAP[k][0]][KEYMAP[k][1]]=performance.now();
   if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase()))e.preventDefault();});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 const touchIn=[{},{}];
 document.querySelectorAll('.tbtn').forEach(b=>{const p=+b.dataset.p,k=b.dataset.k;
-  const on=e=>{e.preventDefault();touchIn[p][k]=true;b.classList.add('held')};
+  const on=e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}touchIn[p][k]=true;pressAt[p][k]=performance.now();b.classList.add('held')};
   const off=e=>{e.preventDefault();touchIn[p][k]=false;b.classList.remove('held')};
   b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);
-  b.addEventListener('pointercancel',off);b.addEventListener('pointerleave',off);});
+  b.addEventListener('pointercancel',off);b.addEventListener('contextmenu',e=>e.preventDefault());});
 function inputFor(i){
-  if(i===0)return{left:keys['a']||touchIn[0].left,right:keys['d']||touchIn[0].right,jump:keys['w']||touchIn[0].jump,
-    block:keys['s']||touchIn[0].block,light:keys['f']||touchIn[0].light,heavy:keys['g']||touchIn[0].heavy,
-    skill:keys['h']||touchIn[0].skill,ult:keys['j']||touchIn[0].ult};
-  return{left:keys['arrowleft']||touchIn[1].left,right:keys['arrowright']||touchIn[1].right,jump:keys['arrowup']||touchIn[1].jump,
-    block:keys['arrowdown']||touchIn[1].block,light:keys[',']||touchIn[1].light,heavy:keys['.']||touchIn[1].heavy,
-    skill:keys['/']||touchIn[1].skill,ult:keys['shift']||touchIn[1].ult};}
+  const now=performance.now(),L=k=>now-(pressAt[i][k]||0)<280,J=now-(pressAt[i].jump||0)<2500;
+  if(i===0)return{left:keys['a']||touchIn[0].left,right:keys['d']||touchIn[0].right,jump:keys['w']||keys[' ']||touchIn[0].jump||J,
+    block:keys['s']||touchIn[0].block,light:keys['f']||touchIn[0].light||L('light'),heavy:keys['g']||touchIn[0].heavy||L('heavy'),
+    skill:keys['h']||touchIn[0].skill||L('skill'),ult:keys['j']||touchIn[0].ult||L('ult')};
+  return{left:keys['arrowleft']||touchIn[1].left,right:keys['arrowright']||touchIn[1].right,jump:keys['arrowup']||touchIn[1].jump||J,
+    block:keys['arrowdown']||touchIn[1].block,light:keys[',']||touchIn[1].light||L('light'),heavy:keys['.']||touchIn[1].heavy||L('heavy'),
+    skill:keys['/']||touchIn[1].skill||L('skill'),ult:keys['shift']||touchIn[1].ult||L('ult')};}
 
 function sparks(x,y,color,n=14,spd=260){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=spd*(.3+Math.random());
   parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-60,life:.35+Math.random()*.3,t:0,color,r:2+Math.random()*3});}}
 function dealDamage(att,def,dmg,opts={}){
   if(def.dead||def.invuln>0)return false;
-  const blocked=def.blocking&&def.y>=GROUND-2&&!opts.unblockable;
+  const blocked=(def.blocking||def.blockHeld||def.awayHeld)&&def.y>=GROUND-2&&def.stun<=0&&!opts.unblockable;
   const final=blocked?Math.max(1,Math.round(dmg*.15)):Math.round(dmg);
   def.hp=Math.max(0,def.hp-final);def.hurtT=.18;
   att.en=Math.min(100,att.en+final*.55);def.en=Math.min(100,def.en+final*.4);
   floats.push({x:def.x,y:def.y-215,t:0,txt:(blocked?'BLOCK ':'')+final,color:blocked?'#93c5fd':'#fde047'});
   sparks(def.x,def.y-130,blocked?'#60a5fa':att.c.color,blocked?8:16);
+  if(blocked){def.blockT=.28;def.vx=att.face*150;}
   if(!blocked){def.stun=Math.max(def.stun,opts.stun||.32);def.vx=att.face*(opts.kb||170);
     if(opts.launch)def.vy=-420;
     const ai=F.indexOf(att);
@@ -328,19 +333,32 @@ function aiControl(f,foe,dt){
   if(f.aiPlan.act){inp[f.aiPlan.act]=true;f.aiPlan.act=null;}
   return inp;}
 function stepFighter(f,foe,inp,dt){
-  f.animT+=dt;f.atkCd-=dt;f.skillCd-=dt;f.atkT-=dt;f.hurtT-=dt;f.invuln-=dt;
+  f.animT+=dt;f.atkCd-=dt;f.skillCd-=dt;f.atkT-=dt;f.hurtT-=dt;f.invuln-=dt;f.blockT-=dt;f.landT-=dt;
   f.face=foe.x>=f.x?1:-1;
   const grounded=f.y>=GROUND-1;
-  f.blocking=!!inp.block&&grounded&&f.stun<=0;
+  // jump buffering: a tap slightly before landing / fight start still hops
+  if(inp.jump&&!f.prevJump)f.jumpBuf=.22; else f.jumpBuf-=dt;
+  f.prevJump=!!inp.jump;
+  // Street Fighter block: hold BLOCK, or hold AWAY from opponent while an attack is coming
+  const awayHeld=(f.face>0&&inp.left)||(f.face<0&&inp.right);
+  const threat=foe.atkT>0||foe.dashT>0||projs.some(p=>p.att===foe&&Math.abs(p.x-f.x)<230&&Math.sign(p.vx)===Math.sign(f.x-p.x));
+  f.awayHeld=awayHeld;f.blockHeld=!!inp.block;
+  f.blocking=(!!inp.block||(awayHeld&&threat)||f.blockT>0)&&grounded&&f.stun<=0&&phase==='fight';
   f.moving=0;
   if(f.stun>0){f.stun-=dt;}
   else if(phase==='fight'){
     const spd=265*f.c.spd;
-    if(!f.blocking&&f.dashT<=0){
-      if(inp.left){f.vx=-spd;f.moving=-1;}
-      else if(inp.right){f.vx=spd;f.moving=1;}
+    // HOP / JUMP — works standing, moving, or out of block; direction gives jump-forward/back arc
+    if(f.jumpBuf>0&&grounded&&f.dashT<=0){
+      f.jumpBuf=0;pressAt[F.indexOf(f)].jump=0;f.blocking=false;f.blockT=0;f.vy=-900;
+      if(inp.left)f.vx=-spd*.92;else if(inp.right)f.vx=spd*.92;else if(!awayHeld)f.vx*=.25;
+      sparks(f.x,GROUND,'rgba(255,255,255,.8)',7,120);
+      beep(520,.1,'sine',.07,320);
+    }
+    else if(!f.blocking&&f.dashT<=0){
+      if(inp.left){f.vx=grounded?-spd:Math.max(f.vx,-spd);f.moving=-1;}
+      else if(inp.right){f.vx=grounded?spd:Math.min(f.vx,spd);f.moving=1;}
       else if(grounded)f.vx*=Math.pow(.0001,dt);
-      if(inp.jump&&grounded){f.vy=-760;beep(500,.08,'sine',.06,250);}
       if(inp.ult)useSkill(f,foe,true);
       else if(inp.skill)useSkill(f,foe,false);
       else if(inp.heavy&&f.atkCd<=0)melee(f,foe,true);
@@ -352,11 +370,14 @@ function stepFighter(f,foe,inp,dt){
       dealDamage(f,foe,f.dashDmg,{kb:f.dashUlt?460:300,stun:.5,launch:f.dashUlt});
       if(f.c.skill.type==='rush'&&!foe.dead){combo.n+=2;}}
     if(f.dashT<=0)f.vx*=.25;}
-  f.vy+=1900*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;
-  if(f.y>=GROUND){f.y=GROUND;f.vy=0;if(f.stun<=0&&f.dashT<=0)f.vx*=Math.pow(.001,dt);}
+  const wasAir=f.y<GROUND-1;
+  f.vy+=2050*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;
+  if(f.y>=GROUND){f.y=GROUND;f.vy=0;
+    if(wasAir){f.landT=.14;sparks(f.x,GROUND,'rgba(255,255,255,.65)',6,100);}
+    if(f.stun<=0&&f.dashT<=0)f.vx*=Math.pow(.001,dt);}
   f.x=Math.max(55,Math.min(W-55,f.x));
-  // body separation
-  if(Math.abs(f.x-foe.x)<58&&Math.abs(f.y-foe.y)<140){const push=(58-Math.abs(f.x-foe.x))/2*(f.x<foe.x?-1:1);f.x+=push;foe.x-=push;}
+  // body separation (only when both near ground level, so you can hop over)
+  if(Math.abs(f.x-foe.x)<58&&Math.abs(f.y-foe.y)<110){const push=(58-Math.abs(f.x-foe.x))/2*(f.x<foe.x?-1:1);f.x+=push;foe.x-=push;}
 }
 function endRound(winner,loser){
   if(phase!=='fight')return;phase='ko';phaseT=2.6;loser.dead=true;loser.vy=-380;loser.vx=winner.face*260;
@@ -434,14 +455,26 @@ function drawStage(){
 }
 function frameFor(f){
   if(f.dead)return'jump1';
+  if(f.blocking)return'block';
   if(f.atkT>0)return f.atkT>.16?'punch0':'punch1';
   if(f.y<GROUND-4)return f.vy<0?'jump0':'jump1';
   if(f.dashT>0)return'run'+(Math.floor(f.animT*16)%4);
   if(f.moving)return (Math.abs(f.vx)>330?'run':'walk')+(Math.floor(f.animT*11)%4);
   return'idle'+(Math.floor(f.animT*4)%4);}
+function drawGuard(f){
+  // impact star on the guarding fists when a hit is blocked (pose itself is block.webp)
+  if(f.blockT<=0)return;
+  const bob=Math.sin(f.animT*11)*1.6;
+  ctx.save();ctx.translate(52,-158+bob);ctx.rotate(f.animT*22);
+  ctx.fillStyle='rgba(147,197,253,.95)';
+  for(let i=0;i<8;i++){ctx.rotate(Math.PI/4);ctx.beginPath();
+    ctx.moveTo(0,0);ctx.lineTo(27,-4.5);ctx.lineTo(27,4.5);ctx.closePath();ctx.fill();}
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,0,7,0,7);ctx.fill();
+  ctx.restore();
+}
 function drawFighter(f){
-  const img=imgs[f.c.id][frameFor(f)];
-  // shadow
+  let img=imgs[f.c.id][frameFor(f)];
+  if(!img||!img.naturalWidth)img=imgs[f.c.id].idle0;
   const air=Math.max(0,GROUND-f.y),sc=Math.max(.35,1-air/420);
   ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.ellipse(f.x,GROUND+12,58*sc,11*sc,0,0,7);ctx.fill();
   if(!img||!img.complete||!img.naturalWidth)return;
@@ -449,14 +482,16 @@ function drawFighter(f){
   ctx.save();ctx.translate(f.x,f.y);
   if(f.dead)ctx.rotate(-f.face*.5);
   else if(f.stun>0)ctx.rotate(Math.sin(f.animT*30)*.05);
+  else if(f.blocking)ctx.rotate(-f.face*.045);
   ctx.scale(f.face,1);
+  if(f.blocking){ctx.translate(0,7);ctx.scale(1,.965);}        // guard crouch
+  if(f.landT>0&&f.y>=GROUND-1)ctx.scale(1.05,.94);               // landing squash
   if(f.invuln>0&&f.dashT>0)ctx.globalAlpha=.75;
-  if(f.hurtT>0)ctx.filter='brightness(2.6) saturate(.4)';
+  if(f.hurtT>0&&!f.blocking)ctx.filter='brightness(2.6) saturate(.4)';
   ctx.drawImage(img,-wid/2,-hgt,wid,hgt);
+  ctx.filter='none';
+  if(f.blocking)drawGuard(f);
   ctx.restore();
-  if(f.blocking){ctx.strokeStyle='#60a5fa';ctx.lineWidth=5;ctx.globalAlpha=.85;
-    ctx.beginPath();ctx.arc(f.x+f.face*34,f.y-112,74,f.face>0?-1.15:Math.PI-1.15,f.face>0?1.15:Math.PI+1.15);ctx.stroke();ctx.globalAlpha=1;}
-  // energy ready marker
   if(f.en>=100&&phase==='fight'){ctx.fillStyle='#fde047';ctx.font='900 15px system-ui';ctx.textAlign='center';
     ctx.fillText('ULT READY',f.x,f.y-232+Math.sin(performance.now()/160)*3);}
 }
@@ -497,6 +532,6 @@ function loop(ts){const dt=Math.min(.033,(ts-lastT)/1000||.016);lastT=ts;
   if($('#fightScreen').style.display!=='none'){update(dt);draw();}
   requestAnimationFrame(loop);}
 requestAnimationFrame(loop);
-window.__bf={CH,startMatch,get F(){return F},get phase(){return phase},useSkill,melee,setPick(a,b){pick=[a,b];syncSelect()}};
+window.__bf={CH,startMatch,keys,touchIn,get F(){return F},get phase(){return phase},useSkill,melee,setPick(a,b){pick=[a,b];syncSelect()}};
 if(new URLSearchParams(location.search).has('fight')){setTimeout(startMatch,300);}
 </script></body></html>
