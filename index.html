@@ -578,7 +578,16 @@ syncSelect();
 
 /* ---------- AUDIO ---------- */
 let AC=null,soundOn=true;
-function audio(){AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC;}
+/* User-supplied samples: hit = universfield punch, swing/miss = freesound fist punch/kick whoosh */
+const SAMPLE_SRC={hit:'assets/sfx/hit-punch.mp3',swing:'assets/sfx/swing-whoosh.mp3'};
+let sampleData={},sampleBufs={};
+Object.entries(SAMPLE_SRC).forEach(([k,src])=>{fetch(src).then(r=>r.arrayBuffer()).then(b=>{sampleData[k]=b;decodeSamples();}).catch(()=>{});});
+function decodeSamples(){if(!AC)return;Object.entries(sampleData).forEach(([k,b])=>{if(sampleBufs[k]||!b)return;
+  AC.decodeAudioData(b.slice(0)).then(buf=>sampleBufs[k]=buf).catch(()=>{});});}
+function playSample(k,vol=1,rate=1){try{const ac=audio(),buf=sampleBufs[k];if(!buf)return false;
+  const src=ac.createBufferSource();src.buffer=buf;src.playbackRate.value=rate;
+  const g=ac.createGain();g.gain.value=vol;src.connect(g).connect(ac.destination);src.start();return true;}catch(e){return false;}}
+function audio(){AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();decodeSamples();return AC;}
 function beep(f,d=.08,type='square',v=.12,slide=0){if(!soundOn)return;try{const ac=audio();
   const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;
   if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),ac.currentTime+d);
@@ -594,10 +603,10 @@ function noise(d=.15,v=.18,fc=1200,q=1,type='bandpass'){if(!soundOn)return;try{c
   g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);
   src.connect(fl).connect(g).connect(ac.destination);src.start();src.stop(ac.currentTime+d);}catch(e){}}
 function sfx(n){if(!soundOn)return;
-  if(n==='swing'){noise(.13,.16,900,1.4);beep(420,.1,'sawtooth',.035,-260);}
-  else if(n==='swingHeavy'){noise(.2,.22,650,1.2);beep(260,.16,'sawtooth',.05,-160);}
-  else if(n==='hit'){noise(.12,.3,260,.7,'lowpass');beep(105,.16,'sine',.32,-55);beep(720,.045,'square',.08,-420);}
-  else if(n==='hitHeavy'){noise(.24,.38,190,.7,'lowpass');beep(72,.3,'sine',.42,-35);beep(520,.07,'square',.1,-300);}
+  if(n==='swing'){if(!playSample('swing',.85,1.05+Math.random()*.08)){noise(.13,.16,900,1.4);beep(420,.1,'sawtooth',.035,-260);}}
+  else if(n==='swingHeavy'){if(!playSample('swing',1,.82)){noise(.2,.22,650,1.2);beep(260,.16,'sawtooth',.05,-160);}}
+  else if(n==='hit'){if(!playSample('hit',.95,.97+Math.random()*.07)){noise(.12,.3,260,.7,'lowpass');beep(105,.16,'sine',.32,-55);beep(720,.045,'square',.08,-420);}}
+  else if(n==='hitHeavy'){if(playSample('hit',1,.8))beep(72,.3,'sine',.3,-35);else{noise(.24,.38,190,.7,'lowpass');beep(72,.3,'sine',.42,-35);beep(520,.07,'square',.1,-300);}}
   else if(n==='block'){noise(.09,.18,2400,5);beep(1180,.1,'triangle',.13,-500);beep(235,.08,'square',.07);}
   else if(n==='jump'){noise(.18,.09,700,1);beep(330,.18,'sine',.07,360);}
   else if(n==='land'){noise(.1,.14,220,.8,'lowpass');beep(82,.1,'sine',.16,-30);}
@@ -1450,7 +1459,7 @@ function guestTick(dt){
   shake*=Math.pow(.001,dt);if(shake<.1)shake=0;
 }
 
-window.__bf={CH,startMatch,keys,touchIn,get F(){return F},get phase(){return phase},get introStep(){return introStep},bodyCollision,sfx,useSkill,melee,setPick(a,b){pick=[a,b];syncSelect()},setStage(s){stage=s;renderStages()},get stage(){return stage},showMenu,showSelect,showStageSelect,showCharSelect,STAGES,get pick(){return pick},get activeSlot(){return activeSlot},get settings(){return{sound:soundOn,diff,shake:shakeOn,time:roundTime}},get mode(){return mode},get net(){return net},showOnline,enterLobby,renderLobby,hostGame,joinGame,snapshot,applySnapshot,get remoteInp(){return remoteInp}};
+window.__bf={CH,startMatch,keys,touchIn,get sfxReady(){return Object.keys(sampleBufs)},playSample,get F(){return F},get phase(){return phase},get introStep(){return introStep},bodyCollision,sfx,useSkill,melee,setPick(a,b){pick=[a,b];syncSelect()},setStage(s){stage=s;renderStages()},get stage(){return stage},showMenu,showSelect,showStageSelect,showCharSelect,STAGES,get pick(){return pick},get activeSlot(){return activeSlot},get settings(){return{sound:soundOn,diff,shake:shakeOn,time:roundTime}},get mode(){return mode},get net(){return net},showOnline,enterLobby,renderLobby,hostGame,joinGame,snapshot,applySnapshot,get remoteInp(){return remoteInp}};
 {const q=new URLSearchParams(location.search);
  if(q.has('stage'))window.__bf.setStage(+q.get('stage'));
  if(q.has('fight')){$('#loadingScreen').style.display='none';setTimeout(startMatch,300);}
