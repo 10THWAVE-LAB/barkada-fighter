@@ -5,4 +5,4 @@ Street-fighter style fighting game with 10 barkada characters, each with a uniqu
 Play: https://10thwave-lab.github.io/barkada-fighter/
 
 Fighters: MATRES, CANTAGO, KYLE, CHESTER, XYRON, JUDE, JOHNDAVE, GRO, DAVE, STEVENE.
-VS CPU (Easy/Normal/Hard) or 2 players on one device. Best of 3 rounds, 5 stages incl. pixelated Ormoc Sign and Ormoc Plaza.
+VS CPU (Easy/Normal/Hard) or 2 players on one device. Best of 3 rounds, 7 stages incl. pixelated Ormoc Sign, Ormoc Plaza, Stone Bridge and Monument.
