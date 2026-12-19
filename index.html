@@ -578,8 +578,8 @@ syncSelect();
 
 /* ---------- AUDIO ---------- */
 let AC=null,soundOn=true;
-/* User-supplied samples: hit = universfield punch, swing/miss = freesound fist punch/kick whoosh */
-const SAMPLE_SRC={hit:'assets/sfx/hit-punch.mp3',swing:'assets/sfx/swing-whoosh.mp3'};
+/* User-supplied samples: hit = universfield punch, swing/miss = freesound fist punch/kick whoosh, block = freesound place */
+const SAMPLE_SRC={hit:'assets/sfx/hit-punch.mp3',swing:'assets/sfx/swing-whoosh.mp3',block:'assets/sfx/block-place.mp3'};
 let sampleData={},sampleBufs={};
 Object.entries(SAMPLE_SRC).forEach(([k,src])=>{fetch(src).then(r=>r.arrayBuffer()).then(b=>{sampleData[k]=b;decodeSamples();}).catch(()=>{});});
 function decodeSamples(){if(!AC)return;Object.entries(sampleData).forEach(([k,b])=>{if(sampleBufs[k]||!b)return;
@@ -607,7 +607,7 @@ function sfx(n){if(!soundOn)return;
   else if(n==='swingHeavy'){if(!playSample('swing',1,.82)){noise(.2,.22,650,1.2);beep(260,.16,'sawtooth',.05,-160);}}
   else if(n==='hit'){if(!playSample('hit',.95,.97+Math.random()*.07)){noise(.12,.3,260,.7,'lowpass');beep(105,.16,'sine',.32,-55);beep(720,.045,'square',.08,-420);}}
   else if(n==='hitHeavy'){if(playSample('hit',1,.8))beep(72,.3,'sine',.3,-35);else{noise(.24,.38,190,.7,'lowpass');beep(72,.3,'sine',.42,-35);beep(520,.07,'square',.1,-300);}}
-  else if(n==='block'){noise(.09,.18,2400,5);beep(1180,.1,'triangle',.13,-500);beep(235,.08,'square',.07);}
+  else if(n==='block'){if(!playSample('block',1,.97+Math.random()*.06)){noise(.09,.18,2400,5);beep(1180,.1,'triangle',.13,-500);beep(235,.08,'square',.07);}}
   else if(n==='jump'){noise(.18,.09,700,1);beep(330,.18,'sine',.07,360);}
   else if(n==='land'){noise(.1,.14,220,.8,'lowpass');beep(82,.1,'sine',.16,-30);}
   else if(n==='step'){noise(.045,.035,420,.8,'lowpass');}
@@ -1264,7 +1264,7 @@ addEventListener('keydown',e=>{if($('#pressStart').style.display==='block'&&
    Host turns on mobile hotspot (or same Wi-Fi), friend joins with the code.
    Both phones still need internet/data for PeerJS signaling + page load. */
 let net={peer:null,conn:null,code:'',role:'',myPick:0,oppPick:8,myReady:false,oppReady:false,retries:0};
-let remoteInp={},prevRemoteJump=false,netSendT=0,guestSendT=0,lastAnnSeqSeen=0,prevHp=[null,null];
+let remoteInp={},prevRemoteJump=false,netSendT=0,guestSendT=0,lastAnnSeqSeen=0,prevHp=[null,null],prevBlockT=[0,0];
 function isOnline(){return mode==='host'||mode==='guest';}
 function netSend(m){try{if(net.conn&&net.conn.open)net.conn.send(m);}catch(e){}}
 function setNetStatus(t){$('#netStatus').textContent=t||'';}
@@ -1424,12 +1424,15 @@ function applySnapshot(st){
     $('#lab1').textContent='PLAYER 1 • HOST';$('#lab2').textContent='YOU';
     [0,1].forEach(i=>{$('#pimg'+(i+1)).src=`assets/sprites/${CH[pick[i]].id}/idle0.webp`;
       $('#port'+(i+1)).style.background=`radial-gradient(120% 120% at 30% 10%,${CH[pick[i]].color},#0f172a 78%)`;});
-    prevHp=[null,null];
+    prevHp=[null,null];prevBlockT=[0,0];
   }
   st.F.forEach((sf,i)=>{FIELDS.forEach(k=>F[i][k]=sf[k]);
-    if(prevHp[i]!==null&&sf.hp<prevHp[i]-1){sfx(sf.hp<prevHp[i]-9?'hitHeavy':'hit');
+    const blockedHit=sf.blockT>0.2&&prevBlockT[i]<=0.2;
+    if(blockedHit){sfx('block');if(navigator.vibrate)navigator.vibrate(15);
+      sparks(F[i].x,F[i].y-130,'#60a5fa',8);}
+    else if(prevHp[i]!==null&&sf.hp<prevHp[i]-1){sfx(sf.hp<prevHp[i]-9?'hitHeavy':'hit');
       if(navigator.vibrate)navigator.vibrate(30);sparks(F[i].x,F[i].y-130,F[1-i].c.color,12);}
-    prevHp[i]=sf.hp;});
+    prevHp[i]=sf.hp;prevBlockT[i]=sf.blockT||0;});
   projs=st.projs.map(p=>({...p,att:F[p.att]}));
   beams=st.beams;floats=st.floats;
   if(combo.n>=2&&combo.t>0){const cb=$('#combo');cb.style.display='block';
