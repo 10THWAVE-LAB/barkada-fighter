@@ -231,6 +231,7 @@ html,body{overscroll-behavior:none}
 @media(pointer:coarse){
  .touch{gap:6px;padding:0 2px;flex-wrap:nowrap}
  .tgroup{display:grid;grid-template-columns:repeat(2,56px);gap:7px;flex:0 0 auto;justify-content:start}
+ .tgroup.atk{grid-template-columns:repeat(3,56px)}
  .topBtns{flex-wrap:wrap}
  .topBtns .small{padding:8px 10px;font-size:12px}
  .tbtn,.tbtn.big{width:56px;height:56px;font-size:11px;background:rgba(28,35,64,.78)}
@@ -245,6 +246,8 @@ html,body{overscroll-behavior:none}
   bottom:calc(8px + env(safe-area-inset-bottom));z-index:60;margin:0;pointer-events:none}
  body.inFight .tbtn{pointer-events:auto;width:clamp(50px,13vmin,66px);height:clamp(50px,13vmin,66px);background:rgba(20,26,50,.52)}
  body.inFight .tgroup{grid-template-columns:repeat(2,clamp(50px,13vmin,66px))}
+ body.inFight .tgroup.atk{grid-template-columns:repeat(3,clamp(46px,12vmin,62px))}
+ body.inFight .tgroup.atk .tbtn{width:clamp(46px,12vmin,62px);height:clamp(46px,12vmin,62px)}
  body.inFight .topBtns{position:fixed;bottom:calc(6px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
   z-index:61;margin:0;opacity:.75;flex-wrap:nowrap}
  body.inFight .topBtns .small{padding:4px 8px;font-size:11px}
@@ -363,8 +366,8 @@ html,body{overscroll-behavior:none}
       <div class="seg" id="segTime"><button data-v="60">60</button><button data-v="99">99</button></div></div>
     <div class="setControls">
       <b style="color:var(--txt)">CONTROLS</b><br>
-      P1: <kbd>A</kbd><kbd>D</kbd> move &bull; <kbd>W</kbd>/<kbd>Space</kbd> jump &bull; <kbd>S</kbd> block &bull; <kbd>F</kbd> punch &bull; <kbd>G</kbd> heavy &bull; <kbd>H</kbd> skill &bull; <kbd>J</kbd> ultimate<br>
-      P2: <kbd>&larr;</kbd><kbd>&rarr;</kbd> move &bull; <kbd>&uarr;</kbd> jump &bull; <kbd>&darr;</kbd> block &bull; <kbd>,</kbd> punch &bull; <kbd>.</kbd> heavy &bull; <kbd>/</kbd> skill &bull; <kbd>Shift</kbd> ultimate<br>
+      P1: <kbd>A</kbd><kbd>D</kbd> move &bull; <kbd>W</kbd>/<kbd>Space</kbd> jump &bull; <kbd>S</kbd> block &bull; <kbd>F</kbd> punch &bull; <kbd>R</kbd> kick &bull; <kbd>G</kbd> heavy &bull; <kbd>H</kbd> skill &bull; <kbd>J</kbd> ultimate<br>
+      P2: <kbd>&larr;</kbd><kbd>&rarr;</kbd> move &bull; <kbd>&uarr;</kbd> jump &bull; <kbd>&darr;</kbd> block &bull; <kbd>,</kbd> punch &bull; <kbd>M</kbd> kick &bull; <kbd>.</kbd> heavy &bull; <kbd>/</kbd> skill &bull; <kbd>Shift</kbd> ultimate<br>
       Phone: big thumb buttons &mdash; rotate to landscape for overlay controls + fullscreen. Multiplayer: HOST/JOIN code over hotspot/Wi-Fi (internet/data still needed). Skill needs 25 energy, ultimate needs a full 100 bar.
       Hold BLOCK or hold away from the enemy to guard with both hands.
     </div>
@@ -459,8 +462,9 @@ html,body{overscroll-behavior:none}
       <button class="tbtn" data-p="0" data-k="jump">JUMP</button>
       <button class="tbtn" data-p="0" data-k="block">BLOCK</button>
     </div>
-    <div class="tgroup">
+    <div class="tgroup atk">
       <button class="tbtn big" data-p="0" data-k="light">PUNCH</button>
+      <button class="tbtn big" data-p="0" data-k="kick">KICK</button>
       <button class="tbtn big" data-p="0" data-k="heavy">HEAVY</button>
       <button class="tbtn big" data-p="0" data-k="skill">SKILL</button>
       <button class="tbtn big ult" data-p="0" data-k="ult">ULT</button>
@@ -473,8 +477,9 @@ html,body{overscroll-behavior:none}
       <button class="tbtn" data-p="1" data-k="jump">JUMP</button>
       <button class="tbtn" data-p="1" data-k="block">BLOCK</button>
     </div>
-    <div class="tgroup">
+    <div class="tgroup atk">
       <button class="tbtn big" data-p="1" data-k="light">PUNCH</button>
+      <button class="tbtn big" data-p="1" data-k="kick">KICK</button>
       <button class="tbtn big" data-p="1" data-k="heavy">HEAVY</button>
       <button class="tbtn big" data-p="1" data-k="skill">SKILL</button>
       <button class="tbtn big ult" data-p="1" data-k="ult">ULT</button>
@@ -489,7 +494,7 @@ html,body{overscroll-behavior:none}
     <button class="small" id="backBtn">Change Fighter</button>
     <button class="small" id="fightMenuBtn">Main Menu</button>
   </div>
-  <p class="help"><span class="kb">P1 <kbd>A</kbd><kbd>D</kbd><kbd>W</kbd><kbd>S</kbd> + <kbd>F</kbd> punch <kbd>G</kbd> heavy <kbd>H</kbd> skill <kbd>J</kbd> ult &nbsp;|&nbsp; P2 arrows + <kbd>,</kbd><kbd>.</kbd><kbd>/</kbd><kbd>Shift</kbd></span></p>
+  <p class="help"><span class="kb">P1 <kbd>A</kbd><kbd>D</kbd><kbd>W</kbd><kbd>S</kbd> + <kbd>F</kbd> punch <kbd>R</kbd> kick <kbd>G</kbd> heavy <kbd>H</kbd> skill <kbd>J</kbd> ult &nbsp;|&nbsp; P2 arrows + <kbd>,</kbd> punch <kbd>M</kbd> kick <kbd>.</kbd><kbd>/</kbd><kbd>Shift</kbd></span></p>
 </section>
 </div>
 
@@ -506,7 +511,7 @@ const CH=[
 {id:'gro',sleeve:'#245c46',name:'GRO',color:'#34d399',hp:100,spd:1.0,pow:1.0,skill:{name:'Sonic Boom',type:'proj',dmg:13,desc:'Blasts sonic rings from his headset.'},ult:'Bass Drop Blast'},
 {id:'dave',sleeve:'#14161c',name:'DAVE',color:'#818cf8',hp:110,spd:.9,pow:1.15,skill:{name:'Kraken Grab',type:'grab',dmg:16,desc:'A kraken tentacle grabs and slams the enemy up close.'},ult:'Release the Kraken'},
 {id:'stevene',sleeve:'#1b2436',name:'STEVENE',color:'#60a5fa',hp:95,spd:1.2,pow:1.0,skill:{name:'Lightning Rush',type:'rush',dmg:15,desc:'Dashes in with a lightning-fast multi-hit rush.'},ult:'Thunder God Combo'}];
-const FRAMES=['idle0','idle1','idle2','idle3','walk0','walk1','walk2','walk3','run0','run1','run2','run3','jump0','jump1','punch0','punch1','block','stance','defeated'];
+const FRAMES=['idle0','idle1','idle2','idle3','walk0','walk1','walk2','walk3','run0','run1','run2','run3','jump0','jump1','punch0','punch1','kick','block','stance','defeated'];
 const imgs={};
 CH.forEach(c=>{imgs[c.id]={};FRAMES.forEach(f=>{const i=new Image();i.src=`assets/sprites/${c.id}/${f}.webp`;imgs[c.id][f]=i})});
 let mode='cpu',diff=1,stage=3,pick=[0,8],activeSlot=0,detailIdx=0;
@@ -625,7 +630,7 @@ $('#soundBtn').onclick=e=>{soundOn=!soundOn;e.target.textContent='Sound: '+(soun
 const cv=$('#cv'),ctx=cv.getContext('2d'),W=960,H=540,GROUND=462;
 let F=[],projs=[],parts=[],floats=[],beams=[],shake=0,roundNum=1,wins=[0,0],timer=99,phase='intro',phaseT=0,introStep=-1,paused=false,lastT=0,combo={n:0,who:-1,t:0},flashT=0,flashTxt='';
 function mkFighter(ci,side){const c=CH[ci];return{ci,c,x:side?720:240,y:GROUND,vy:0,vx:0,face:side?-1:1,
-  hp:c.hp,max:c.hp,en:30,state:'idle',stun:0,atkT:0,atkCd:0,skillCd:0,blocking:false,moving:0,animT:Math.random(),
+  hp:c.hp,max:c.hp,en:30,state:'idle',stun:0,atkT:0,atkKind:'punch',atkCd:0,skillCd:0,blocking:false,moving:0,animT:Math.random(),
   dashT:0,dashHit:false,invuln:0,aiT:0,aiPlan:{},hurtT:0,dead:false,jumpBuf:0,prevJump:false,blockT:0,landT:0,walkPhase:0,stepSide:0,idleSeed:side*2.7+ci*.37};}
 function startMatch(){wins=[0,0];roundNum=1;startRound();
   document.body.classList.add('inFight');
@@ -651,8 +656,8 @@ $('#pauseBtn').onclick=e=>{if(mode==='guest'){netSend({t:'pause'});return;}pause
 $('#fsBtn').onclick=async()=>{try{await document.documentElement.requestFullscreen();}catch(e){}try{await screen.orientation.lock('landscape');}catch(e){}};
 
 const keys={};const pressAt=[{},{}];
-const KEYMAP={w:[0,'jump'],' ':[0,'jump'],f:[0,'light'],g:[0,'heavy'],h:[0,'skill'],j:[0,'ult'],
-  arrowup:[1,'jump'],',':[1,'light'],'.':[1,'heavy'],'/':[1,'skill'],shift:[1,'ult']};
+const KEYMAP={w:[0,'jump'],' ':[0,'jump'],f:[0,'light'],r:[0,'kick'],g:[0,'heavy'],h:[0,'skill'],j:[0,'ult'],
+  arrowup:[1,'jump'],',':[1,'light'],m:[1,'kick'],'.':[1,'heavy'],'/':[1,'skill'],shift:[1,'ult']};
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=true;
   if(!e.repeat&&KEYMAP[k])pressAt[KEYMAP[k][0]][KEYMAP[k][1]]=performance.now();
   if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase()))e.preventDefault();});
@@ -666,10 +671,10 @@ document.querySelectorAll('.tbtn').forEach(b=>{const p=+b.dataset.p,k=b.dataset.
 function inputFor(i){
   const now=performance.now(),L=k=>now-(pressAt[i][k]||0)<280,J=now-(pressAt[i].jump||0)<2500;
   if(i===0)return{left:keys['a']||touchIn[0].left,right:keys['d']||touchIn[0].right,jump:keys['w']||keys[' ']||touchIn[0].jump||J,
-    block:keys['s']||touchIn[0].block,light:keys['f']||touchIn[0].light||L('light'),heavy:keys['g']||touchIn[0].heavy||L('heavy'),
+    block:keys['s']||touchIn[0].block,light:keys['f']||touchIn[0].light||L('light'),kick:keys['r']||touchIn[0].kick||L('kick'),heavy:keys['g']||touchIn[0].heavy||L('heavy'),
     skill:keys['h']||touchIn[0].skill||L('skill'),ult:keys['j']||touchIn[0].ult||L('ult')};
   return{left:keys['arrowleft']||touchIn[1].left,right:keys['arrowright']||touchIn[1].right,jump:keys['arrowup']||touchIn[1].jump||J,
-    block:keys['arrowdown']||touchIn[1].block,light:keys[',']||touchIn[1].light||L('light'),heavy:keys['.']||touchIn[1].heavy||L('heavy'),
+    block:keys['arrowdown']||touchIn[1].block,light:keys[',']||touchIn[1].light||L('light'),kick:keys['m']||touchIn[1].kick||L('kick'),heavy:keys['.']||touchIn[1].heavy||L('heavy'),
     skill:keys['/']||touchIn[1].skill||L('skill'),ult:keys['shift']||touchIn[1].ult||L('ult')};}
 
 function sparks(x,y,color,n=14,spd=260){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=spd*(.3+Math.random());
@@ -698,15 +703,17 @@ function dealDamage(att,def,dmg,opts={}){
   if(def.hp<=0)endRound(att,def);
   return true;}
 function melee(att,def,heavy){
-  att.atkT=heavy?.34:.24;att.atkCd=heavy?.62:.34;sfx(heavy?'swingHeavy':'swing');
-  setTimeout(()=>{},0);
-  const range=heavy?142:128,dx=(def.x-att.x)*att.face;
+  const kick=heavy==='kick';heavy=heavy===true;
+  att.atkKind=kick?'kick':'punch';
+  att.atkT=kick?.38:heavy?.34:.24;att.atkCd=kick?.54:heavy?.62:.34;
+  sfx(kick?'swingHeavy':heavy?'swingHeavy':'swing');
+  const range=kick?162:heavy?142:128,dx=(def.x-att.x)*att.face;
   if(dx>-10&&dx<range&&Math.abs(def.y-att.y)<150)
-    dealDamage(att,def,(heavy?12:6.5)*att.c.pow,{kb:heavy?330:180,stun:heavy?.45:.3});}
+    dealDamage(att,def,(kick?9.5:heavy?12:6.5)*att.c.pow,{kb:kick?270:heavy?330:180,stun:kick?.4:heavy?.45:.3});}
 function useSkill(att,def,ult){
   const s=att.c.skill,cost=ult?100:25;
   if(att.en<cost||att.skillCd>0||att.stun>0)return;
-  att.en-=cost;att.skillCd=ult?1.4:1.1;att.atkT=.4;
+  att.en-=cost;att.skillCd=ult?1.4:1.1;att.atkT=.4;att.atkKind='punch';
   const mul=ult?2.1:1;
   if(ult){flashT=.9;flashTxt=att.c.name+' — '+att.c.ult+'!';announce(att.c.ult.toUpperCase()+'!',900);sfx('ult');}
   else sfx(s.type==='proj'||s.type==='wave'||s.type==='beam'?'fire':'skill');
@@ -737,8 +744,8 @@ function aiControl(f,foe,dt){
   if(f.aiT<=0){f.aiT=react*(0.7+Math.random()*.7);const r=Math.random();
     f.aiPlan={move:0,block:false};
     if(dist>330){f.aiPlan.move=dir;if(r<aggro*.55)f.aiPlan.act='skill';else if(r<aggro*.7)f.aiPlan.act='jump';}
-    else if(dist>130){f.aiPlan.move=dir;if(r<aggro*.4)f.aiPlan.act='skill';else if(r<aggro*.55)f.aiPlan.act='heavy';}
-    else{if(r<aggro*.55)f.aiPlan.act=Math.random()<.6?'light':'heavy';
+    else if(dist>130){f.aiPlan.move=dir;if(r<aggro*.4)f.aiPlan.act='skill';else if(r<aggro*.55)f.aiPlan.act='kick';else if(r<aggro*.65)f.aiPlan.act='heavy';}
+    else{if(r<aggro*.55){const q=Math.random();f.aiPlan.act=q<.45?'light':q<.75?'kick':'heavy';}
       else if(r<aggro*.75)f.aiPlan.act='skill';else if(r<.92)f.aiPlan.block=true;else f.aiPlan.move=-dir;}
     if(f.en>=100&&dist<520&&Math.random()<.85)f.aiPlan.act='ult';
     // react to incoming projectile
@@ -778,6 +785,7 @@ function stepFighter(f,foe,inp,dt){
       if(inp.ult)useSkill(f,foe,true);
       else if(inp.skill)useSkill(f,foe,false);
       else if(inp.heavy&&f.atkCd<=0)melee(f,foe,true);
+      else if(inp.kick&&f.atkCd<=0)melee(f,foe,'kick');
       else if(inp.light&&f.atkCd<=0)melee(f,foe,false);
     }
   }
@@ -1025,7 +1033,7 @@ function drawStage(){
 function frameFor(f){
   if(f.dead)return f.y<GROUND-4?'jump1':'defeated';
   if(f.blocking)return'block';
-  if(f.atkT>0)return f.atkT>.16?'punch0':'punch1';
+  if(f.atkT>0)return f.atkKind==='kick'?'kick':f.atkT>.16?'punch0':'punch1';
   if(f.y<GROUND-4)return f.vy<0?'jump0':'jump1';
   if(f.dashT>0)return'run'+(Math.floor(f.animT*16)%4);
   if(f.moving){const back=f.moving!==f.face;const idx=Math.floor(f.walkPhase)%4;return 'walk'+(back?(4-idx)%4:idx);}
@@ -1056,6 +1064,7 @@ function drawFighter(f){
     :fr.startsWith('walk')?166
     :fr.startsWith('jump')?138
     :fr.startsWith('run')?153
+    :fr==='kick'?158
     :fr.startsWith('punch')?156
     :fr==='block'?159:164;
   const wid=hgt*img.naturalWidth/img.naturalHeight;
@@ -1326,7 +1335,7 @@ function onNetMsg(m){
   else if(m.t==='input'){if(mode==='host'){remoteInp=m.inp||{};
     if(remoteInp.jump&&!prevRemoteJump)pressAt[1].jump=performance.now();
     prevRemoteJump=!!remoteInp.jump;
-    ['light','heavy','skill','ult'].forEach(k=>{if(remoteInp[k])pressAt[1][k]=performance.now();});}}
+    ['light','kick','heavy','skill','ult'].forEach(k=>{if(remoteInp[k])pressAt[1][k]=performance.now();});}}
   else if(m.t==='state'){if(mode==='guest')applySnapshot(m.st);}
   else if(m.t==='rematch'){if(mode==='host'){netSend({t:'start',pick,stage});startMatch();}}
   else if(m.t==='lobby'){enterLobby();}
@@ -1399,7 +1408,7 @@ $('#readyBtn').onclick=()=>{net.myReady=!net.myReady;sfx(net.myReady?'fight':'se
 $('#lobbyLeaveBtn').onclick=()=>{netSend({t:'bye'});leaveNet();showMenu();};
 
 /* Host -> guest state snapshots (~30Hz); guest renders, host simulates. */
-const FIELDS=['x','y','vx','vy','face','hp','en','blocking','blockT','moving','walkPhase','animT','atkT','stun','hurtT','dead','dashT','landT','invuln'];
+const FIELDS=['x','y','vx','vy','face','hp','en','blocking','blockT','moving','walkPhase','animT','atkT','atkKind','stun','hurtT','dead','dashT','landT','invuln'];
 function snapshot(){
   return{pick,stage,timer,phase,wins,roundNum,paused,flashT,
     ann:{seq:annSeq,txt:annTxt,hold:annUntil===Infinity?0:Math.max(0,annUntil-performance.now())},
@@ -1444,7 +1453,7 @@ function applySnapshot(st){
 }
 function hostRemoteInput(){
   const now=performance.now(),L=k=>now-(pressAt[1][k]||0)<320;
-  return{...remoteInp,light:remoteInp.light||L('light'),heavy:remoteInp.heavy||L('heavy'),
+  return{...remoteInp,light:remoteInp.light||L('light'),kick:remoteInp.kick||L('kick'),heavy:remoteInp.heavy||L('heavy'),
     skill:remoteInp.skill||L('skill'),ult:remoteInp.ult||L('ult')};
 }
 function sendGuestInput(){
@@ -1452,7 +1461,7 @@ function sendGuestInput(){
     netSend({t:'input',inp:{
       left:!!(keys['a']||touchIn[0].left),right:!!(keys['d']||touchIn[0].right),
       jump:!!(keys['w']||keys[' ']||touchIn[0].jump),block:!!(keys['s']||touchIn[0].block),
-      light:!!(keys['f']||touchIn[0].light||L('light')),heavy:!!(keys['g']||touchIn[0].heavy||L('heavy')),
+      light:!!(keys['f']||touchIn[0].light||L('light')),kick:!!(keys['r']||touchIn[0].kick||L('kick')),heavy:!!(keys['g']||touchIn[0].heavy||L('heavy')),
       skill:!!(keys['h']||touchIn[0].skill||L('skill')),ult:!!(keys['j']||touchIn[0].ult||L('ult'))}});
 }
 function guestTick(dt){
