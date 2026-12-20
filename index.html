@@ -819,6 +819,10 @@ syncSelect();
 let AC=null,soundOn=true;
 /* User-supplied samples: hit = universfield punch, swing/miss = freesound fist punch/kick whoosh, block = freesound place, fight = voicebosch deep voice */
 const SAMPLE_SRC={hit:'assets/sfx/hit-punch.mp3',swing:'assets/sfx/swing-whoosh.mp3',block:'assets/sfx/block-place.mp3',fight:'assets/sfx/fight-announcer.mp3',round1:'assets/sfx/round1-announcer.mp3',round2:'assets/sfx/round2-announcer.mp3',round3:'assets/sfx/round3-announcer.mp3',intro:'assets/sfx/intro-energetic.mp3',click:'assets/sfx/click-drum-tick.mp3',perfect:'assets/sfx/perfect.mp3'};
+/* A Classic Arena winner announcer (user pick): '<NAME> WINS!' for all 10 fighters + 8 story enemies, same deep voice as Round 1/2/3 */
+const WINNER_SLUGS=['matres','cantago','kyle','chester','xyron','jude','johndave','gro','dave','stevene','tanod-berto','chief-domeng','kapre','manananggal','aswang-queen','kapre-hari','buwaya-junior','boss-buwaya'];
+WINNER_SLUGS.forEach((slug,i)=>{SAMPLE_SRC['win'+i]=`assets/sfx/winner/${slug}-wins.mp3`;});
+function winnerSfx(ci){if(!soundOn)return;if(!playSample('win'+ci,1,1)){beep(660,.4,'square',.16,440);}}
 /* Enhanced C intro: HTMLAudio so it plays instantly on the PRESS START tap (autoplay-safe) */
 const introAudio=new Audio(SAMPLE_SRC.intro);introAudio.preload='auto';introAudio.volume=1;
 let introPlayed=false;
@@ -1166,7 +1170,7 @@ function update(dt){
   else if(phase==='fight'){timer-=dt;if(timer<=0){timer=0;timeUp();}updateHUD();}
   else if(phase==='ko'){phaseT-=dt;
     if(phaseT<=0){if(wins[0]>=2||wins[1]>=2){phase='matchend';
-        const w=wins[0]>=2?0:1;announce(CH[pick[w]].name+' WINS!',0);beep(660,.4,'square',.16,440);
+        const w=wins[0]>=2?0:1;announce(CH[pick[w]].name+' WINS!',0);winnerSfx(pick[w]);
         if(mode==='story')setTimeout(()=>storyMatchEnd(w),1400);
         setTimeout(()=>{if(phase==='matchend')announce(CH[pick[w]].name+' WINS!\nTap Rematch',0)},1600);}
       else{roundNum++;startRound();}}}
@@ -1884,7 +1888,8 @@ function applySnapshot(st){
       else if(st.ann.txt==='ROUND 1')sfx('round1');
       else if(st.ann.txt==='ROUND 2')sfx('round2');
       else if(st.ann.txt==='ROUND 3')sfx('round3');
-      else if(st.ann.txt==='1')sfx('count');}}
+      else if(st.ann.txt==='1')sfx('count');
+      else{const wm=st.ann.txt.match(/^(.+) WINS!$/);if(wm){const wi=CH.findIndex(c=>c.name===wm[1]);if(wi>=0)winnerSfx(wi);}}}}
   updateHUD();
 }
 function hostRemoteInput(){
@@ -1908,7 +1913,7 @@ function guestTick(dt){
   shake*=Math.pow(.001,dt);if(shake<.1)shake=0;
 }
 
-window.__bf={CH,startMatch,keys,touchIn,get sfxReady(){return Object.keys(sampleBufs)},playSample,get F(){return F},get phase(){return phase},get introStep(){return introStep},bodyCollision,sfx,useSkill,melee,setPick(a,b){pick=[a,b];syncSelect()},setStage(s){stage=s;renderStages()},get stage(){return stage},showMenu,showSelect,showStageSelect,showCharSelect,STAGES,get pick(){return pick},get activeSlot(){return activeSlot},get settings(){return{sound:soundOn,diff,shake:shakeOn,time:roundTime,opacity:btnOpacity}},get mode(){return mode},get net(){return net},showOnline,enterLobby,renderLobby,hostGame,joinGame,snapshot,applySnapshot,get remoteInp(){return remoteInp},get intro(){return{played:introPlayed,paused:introAudio.paused,currentTime:introAudio.currentTime,duration:introAudio.duration,readyState:introAudio.readyState}},get story(){return{chapter:storyChapter,save:storySave,roundHp:storyRoundHp}},showStory,startStoryChapter,storyStarsCalc,STORY,get bgm(){return{wanted:bgmWanted,paused:bgmAudio.paused,currentTime:bgmAudio.currentTime,duration:bgmAudio.duration,loop:bgmAudio.loop,volume:bgmAudio.volume}}};
+window.__bf={CH,startMatch,keys,touchIn,get sfxReady(){return Object.keys(sampleBufs)},playSample,get F(){return F},get phase(){return phase},get introStep(){return introStep},bodyCollision,sfx,winnerSfx,WINNER_SLUGS,useSkill,melee,setPick(a,b){pick=[a,b];syncSelect()},setStage(s){stage=s;renderStages()},get stage(){return stage},showMenu,showSelect,showStageSelect,showCharSelect,STAGES,get pick(){return pick},get activeSlot(){return activeSlot},get settings(){return{sound:soundOn,diff,shake:shakeOn,time:roundTime,opacity:btnOpacity}},get mode(){return mode},get net(){return net},showOnline,enterLobby,renderLobby,hostGame,joinGame,snapshot,applySnapshot,get remoteInp(){return remoteInp},get intro(){return{played:introPlayed,paused:introAudio.paused,currentTime:introAudio.currentTime,duration:introAudio.duration,readyState:introAudio.readyState}},get story(){return{chapter:storyChapter,save:storySave,roundHp:storyRoundHp}},showStory,startStoryChapter,storyStarsCalc,STORY,get bgm(){return{wanted:bgmWanted,paused:bgmAudio.paused,currentTime:bgmAudio.currentTime,duration:bgmAudio.duration,loop:bgmAudio.loop,volume:bgmAudio.volume}}};
 {const q=new URLSearchParams(location.search);
  if(q.has('stage'))window.__bf.setStage(+q.get('stage'));
  if(q.has('fight')){$('#loadingScreen').style.display='none';setTimeout(startMatch,300);}
