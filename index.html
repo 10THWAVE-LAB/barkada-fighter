@@ -282,6 +282,44 @@ html,body{overscroll-behavior:none}
  body.inFight .topBtns .small{padding:4px 8px;font-size:11px}
  body.inFight #soundBtn,body.inFight #rematchBtn,body.inFight #backBtn{display:none}
 }
+/* SF MOBILE CONTROLS: translucent red joystick + gold triangles, arc SP/P/F/K buttons */
+.joyWrap{position:relative;width:168px;height:168px;flex:0 0 auto;touch-action:none;pointer-events:auto;-webkit-user-select:none;user-select:none}
+.joyBase{position:absolute;left:50%;top:50%;width:122px;height:122px;transform:translate(-50%,-50%);border-radius:50%;
+ background:radial-gradient(circle at 38% 32%,rgba(255,170,150,.34),rgba(200,50,35,.30) 55%,rgba(130,20,15,.36));
+ border:2px solid rgba(255,205,185,.5);box-shadow:inset 0 0 24px rgba(0,0,0,.28),0 4px 16px rgba(0,0,0,.3)}
+.joyBall{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;
+ background:radial-gradient(circle at 34% 28%,rgba(255,238,228,.92),rgba(248,120,95,.68) 42%,rgba(190,35,30,.62) 78%,rgba(135,25,22,.7));
+ border:2px solid rgba(255,225,210,.6);box-shadow:0 6px 18px rgba(0,0,0,.4),inset 0 -8px 16px rgba(90,10,10,.4)}
+.joyTri{position:absolute;width:24px;height:20px;background:linear-gradient(180deg,rgba(253,224,71,.9),rgba(202,138,4,.75));
+ clip-path:polygon(50% 0,100% 100%,0 100%);opacity:.85;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+.joyTri.n{left:50%;top:0;transform:translateX(-50%)}
+.joyTri.s{left:50%;bottom:0;transform:translateX(-50%) rotate(180deg)}
+.joyTri.w{left:0;top:50%;transform:translateY(-50%) rotate(-90deg)}
+.joyTri.e{right:0;top:50%;transform:translateY(-50%) rotate(90deg)}
+.joyTri.nw{left:14px;top:14px;transform:rotate(-45deg)}
+.joyTri.ne{right:14px;top:14px;transform:rotate(45deg)}
+.joyTri.sw{left:14px;bottom:14px;transform:rotate(-135deg)}
+.joyTri.se{right:14px;bottom:14px;transform:rotate(135deg)}
+.arcBtns{position:relative;width:216px;height:178px;flex:0 0 auto;pointer-events:none}
+.arcBtns .tbtn{position:absolute;pointer-events:auto;border-radius:50%;color:#fff;font-weight:900;
+ border:3px solid rgba(255,255,255,.55);box-shadow:inset 0 0 0 3px rgba(255,255,255,.28),inset 0 -10px 18px rgba(0,0,0,.28),0 5px 16px rgba(0,0,0,.4);
+ display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;text-shadow:0 2px 4px rgba(0,0,0,.55)}
+.arcBtns .tbtn small{font-size:8px;letter-spacing:.6px;opacity:.92;margin-top:2px}
+.touch .arcBtns .spBtn{width:68px;height:68px;left:74px;top:0;font-size:24px;background:radial-gradient(circle at 35% 30%,rgba(254,240,138,.8),rgba(234,179,8,.58) 70%)}
+.touch .arcBtns .fBtn{width:64px;height:64px;right:0;top:52px;font-size:26px;background:radial-gradient(circle at 35% 30%,rgba(147,197,253,.8),rgba(37,99,235,.58) 70%)}
+.touch .arcBtns .pBtn{width:64px;height:64px;left:0;top:66px;font-size:26px;background:radial-gradient(circle at 35% 30%,rgba(134,239,172,.82),rgba(22,163,74,.6) 70%)}
+.touch .arcBtns .kBtn{width:64px;height:64px;left:76px;bottom:0;font-size:26px;background:radial-gradient(circle at 35% 30%,rgba(134,239,172,.82),rgba(22,163,74,.6) 70%)}
+.touch .arcBtns .ultBtn{width:46px;height:46px;right:8px;top:0;font-size:12px;color:#fff7cc;background:radial-gradient(circle at 35% 30%,rgba(253,186,116,.88),rgba(234,88,12,.65) 72%);border-color:rgba(253,224,71,.85)}
+.arcBtns .tbtn.held{transform:scale(.92);filter:brightness(1.35)}
+@media(pointer:coarse) and (orientation:landscape){
+ body.inFight .touch{align-items:flex-end}
+ body.inFight .joyWrap{width:158px;height:158px}
+ body.inFight .arcBtns{width:206px;height:168px}
+ body.inFight .arcBtns .tbtn{width:auto;height:auto}
+ body.inFight .arcBtns .spBtn{width:64px;height:64px}
+ body.inFight .arcBtns .fBtn,body.inFight .arcBtns .pBtn,body.inFight .arcBtns .kBtn{width:60px;height:60px}
+ body.inFight .arcBtns .ultBtn{width:44px;height:44px}
+}
 /* ONLINE / HOTSPOT MULTIPLAYER + LOBBY */
 #onlineScreen,#lobbyScreen{display:none;justify-content:flex-start}
 .netPanel{width:min(620px,96vw);background:rgba(21,26,46,.96);border:2px solid var(--line);border-radius:18px;
@@ -439,8 +477,8 @@ html,body{overscroll-behavior:none}
       <b style="color:var(--txt)">CONTROLS</b><br>
       P1: <kbd>A</kbd><kbd>D</kbd> move &bull; <kbd>W</kbd>/<kbd>Space</kbd> jump &bull; <kbd>S</kbd> block &bull; <kbd>F</kbd> punch &bull; <kbd>R</kbd> kick &bull; <kbd>G</kbd> heavy &bull; <kbd>H</kbd> skill &bull; <kbd>J</kbd> ultimate<br>
       P2: <kbd>&larr;</kbd><kbd>&rarr;</kbd> move &bull; <kbd>&uarr;</kbd> jump &bull; <kbd>&darr;</kbd> block &bull; <kbd>,</kbd> punch &bull; <kbd>M</kbd> kick &bull; <kbd>.</kbd> heavy &bull; <kbd>/</kbd> skill &bull; <kbd>Shift</kbd> ultimate<br>
-      Phone: big thumb buttons &mdash; rotate to landscape for overlay controls + fullscreen. Multiplayer: HOST/JOIN code over hotspot/Wi-Fi (internet/data still needed). Skill needs 25 energy, ultimate needs a full 100 bar.
-      Hold BLOCK or hold away from the enemy to guard with both hands.
+      Phone: joystick left/right move, up jump, down block &bull; <b>P</b> punch &bull; <b>K</b> kick &bull; <b>SP</b> skill &bull; <b>F</b> heavy &bull; <b>ULT</b> ultimate &mdash; rotate to landscape. Multiplayer: HOST/JOIN code over hotspot/Wi-Fi (internet/data still needed). Skill needs 25 energy, ultimate needs a full 100 bar.
+      Hold joystick down or hold away from the enemy to guard with both hands.
     </div>
     <button class="backBtn" id="settingsBack">BACK</button>
   </div>
@@ -527,18 +565,17 @@ html,body{overscroll-behavior:none}
     <div id="combo"></div><div id="announce"></div>
   </div>
   <div class="touch" id="touch1">
-    <div class="tgroup">
-      <button class="tbtn" data-p="0" data-k="left">&#9664;</button>
-      <button class="tbtn" data-p="0" data-k="right">&#9654;</button>
-      <button class="tbtn" data-p="0" data-k="jump">JUMP</button>
-      <button class="tbtn" data-p="0" data-k="block">BLOCK</button>
+    <div class="joyWrap" id="joy0" aria-label="Joystick: left right move, up jump, down block">
+      <span class="joyTri n"></span><span class="joyTri ne"></span><span class="joyTri e"></span><span class="joyTri se"></span>
+      <span class="joyTri s"></span><span class="joyTri sw"></span><span class="joyTri w"></span><span class="joyTri nw"></span>
+      <div class="joyBase"><div class="joyBall" id="joyBall0"></div></div>
     </div>
-    <div class="tgroup atk">
-      <button class="tbtn big" data-p="0" data-k="light">PUNCH</button>
-      <button class="tbtn big" data-p="0" data-k="kick">KICK</button>
-      <button class="tbtn big" data-p="0" data-k="heavy">HEAVY</button>
-      <button class="tbtn big" data-p="0" data-k="skill">SKILL</button>
-      <button class="tbtn big ult" data-p="0" data-k="ult">ULT</button>
+    <div class="arcBtns">
+      <button class="tbtn spBtn" data-p="0" data-k="skill">SP<small>SKILL</small></button>
+      <button class="tbtn ultBtn" data-p="0" data-k="ult">ULT</button>
+      <button class="tbtn pBtn" data-p="0" data-k="light">P<small>PUNCH</small></button>
+      <button class="tbtn fBtn" data-p="0" data-k="heavy">F<small>HEAVY</small></button>
+      <button class="tbtn kBtn" data-p="0" data-k="kick">K<small>KICK</small></button>
     </div>
   </div>
   <div class="touch" id="touch2" style="display:none">
@@ -751,6 +788,28 @@ document.querySelectorAll('.tbtn').forEach(b=>{const p=+b.dataset.p,k=b.dataset.
   const off=e=>{e.preventDefault();touchIn[p][k]=false;b.classList.remove('held');if(mode==='guest')sendGuestInput()};
   b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);
   b.addEventListener('pointercancel',off);b.addEventListener('contextmenu',e=>e.preventDefault());});
+/* SF virtual joystick (P1): drag left/right = move, up = jump, down = block */
+(()=>{const joy=document.getElementById('joy0'),ball=document.getElementById('joyBall0');if(!joy||!ball)return;
+ let activeId=null;
+ const setDir=(dx,dy)=>{const wasJump=!!touchIn[0].jump;
+   touchIn[0].left=dx<-16;touchIn[0].right=dx>16;
+   touchIn[0].jump=dy<-30;touchIn[0].block=dy>26;
+   if(touchIn[0].jump&&!wasJump)pressAt[0].jump=performance.now();
+   if(mode==='guest')sendGuestInput();};
+ const move=e=>{if(e.pointerId!==activeId)return;e.preventDefault();
+   const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+   let dx=e.clientX-cx,dy=e.clientY-cy;const max=38,d=Math.hypot(dx,dy);
+   if(d>max){dx=dx/d*max;dy=dy/d*max;}
+   ball.style.transform=`translate(${dx}px,${dy}px)`;setDir(dx,dy);};
+ const end=e=>{if(e.pointerId!==activeId)return;activeId=null;
+   ball.style.transform='';touchIn[0].left=touchIn[0].right=touchIn[0].jump=touchIn[0].block=false;
+   if(mode==='guest')sendGuestInput();};
+ joy.addEventListener('pointerdown',e=>{e.preventDefault();activeId=e.pointerId;
+   try{joy.setPointerCapture(e.pointerId)}catch(_){}
+   if(navigator.vibrate)navigator.vibrate(8);move(e);});
+ joy.addEventListener('pointermove',move);
+ joy.addEventListener('pointerup',end);joy.addEventListener('pointercancel',end);
+ joy.addEventListener('contextmenu',e=>e.preventDefault());})();
 function inputFor(i){
   const now=performance.now(),L=k=>now-(pressAt[i][k]||0)<280,J=now-(pressAt[i].jump||0)<2500;
   if(i===0)return{left:keys['a']||touchIn[0].left,right:keys['d']||touchIn[0].right,jump:keys['w']||keys[' ']||touchIn[0].jump||J,
