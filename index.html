@@ -197,12 +197,12 @@ canvas{width:100%;height:100%;display:block}
  letter-spacing:1px;text-shadow:0 4px 0 #7c2d12,0 8px 22px #000}
 .stageSub{position:absolute;left:36px;bottom:12px;z-index:1;color:#e2e8f0;font-weight:800;letter-spacing:1.5px;
  font-size:clamp(10px,2vw,13px);text-transform:uppercase;text-shadow:0 2px 6px #000}
-.stageThumbs{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;width:min(900px,96vw);margin-top:14px}
+.stageThumbs{display:grid;grid-template-columns:repeat(11,1fr);gap:8px;width:min(900px,96vw);margin-top:14px}
 .stageThumb{position:relative;aspect-ratio:16/10;border:2px solid var(--line);border-radius:10px;overflow:hidden;
  background:#111 center/cover no-repeat;padding:0;transition:transform .12s,border-color .12s}
 .stageThumb:hover{transform:translateY(-3px)}
 .stageThumb.on{border-color:var(--acc);box-shadow:0 0 0 2px rgba(255,176,32,.4),0 10px 22px rgba(0,0,0,.5);transform:translateY(-4px) scale(1.03)}
-.stageThumb span{position:absolute;left:0;right:0;bottom:0;padding:10px 2px 3px;font-size:9.5px;font-weight:900;letter-spacing:.4px;
+.stageThumb span{position:absolute;left:0;right:0;bottom:0;padding:10px 1px 3px;font-size:8.5px;line-height:1.15;font-weight:900;letter-spacing:.4px;
  color:#fff;background:linear-gradient(180deg,transparent,rgba(0,0,0,.88));text-shadow:0 1px 3px #000}
 .sfvBtns{display:flex;gap:12px;align-items:center;width:min(900px,96vw);margin-top:16px}
 .sfvConfirm{flex:1;margin:0}
@@ -393,6 +393,11 @@ html,body{overscroll-behavior:none}
  .fighterStrip button{padding:3px 1px 4px}
  .fighterStrip button.sel::after{bottom:-12px;border-top-width:9px}
  .menuFoot{margin-top:-11px;padding:5px 26px;font-size:10.5px;letter-spacing:1.4px}
+ #stageScreen{justify-content:flex-start;overflow:hidden}
+ #stageScreen .sfvTitle{font-size:30px}
+ #stageScreen .stagePreview{max-height:40vh;margin-top:6px}
+ #stageScreen .stageThumbs{margin-top:8px}
+ #stageScreen .sfvBtns{margin-top:8px}
  #loadingScreen .logo{font-size:clamp(32px,10vh,46px)}
  .loadBar{margin:16px 0 7px}
  #pressStart{margin-top:12px;font-size:32px}
@@ -657,16 +662,24 @@ const imgs={};
 CH.forEach(c=>{imgs[c.id]={};FRAMES.forEach(f=>{const i=new Image();i.src=`assets/sprites/${c.id}/${f}.webp`;imgs[c.id][f]=i})});
 let mode='cpu',diff=1,stage=3,pick=[0,8],activeSlot=0,detailIdx=0;
 let shakeOn=true,roundTime=99,btnOpacity=100;
-const stageImgs={3:new Image(),4:new Image(),5:new Image(),6:new Image()};
+const stageImgs={3:new Image(),4:new Image(),5:new Image(),6:new Image(),7:new Image(),8:new Image(),9:new Image(),10:new Image()};
 stageImgs[3].src='assets/stages/ormoc-sign-anime.webp';
 stageImgs[4].src='assets/stages/ormoc-plaza-anime.webp';
 stageImgs[5].src='assets/stages/stone-bridge-anime.webp';
 stageImgs[6].src='assets/stages/monument-anime.webp';
+stageImgs[7].src='assets/stages/ormoc-baywalk-anime.webp';
+stageImgs[8].src='assets/stages/lake-danao-anime.webp';
+stageImgs[9].src='assets/stages/evsu-gate-anime.webp';
+stageImgs[10].src='assets/stages/ormoc-superdome-anime.webp';
 const STAGES=[
  {id:3,name:'ORMOC SIGN',sub:'Ormoc City baywalk at sunset',img:'assets/stages/ormoc-sign-anime.webp'},
  {id:4,name:'ORMOC PLAZA',sub:'City plaza, golden hour',img:'assets/stages/ormoc-plaza-anime.webp'},
  {id:5,name:'STONE BRIDGE',sub:'Old stone bridge over the canal',img:'assets/stages/stone-bridge-anime.webp'},
  {id:6,name:'MONUMENT',sub:'Veterans monument arena',img:'assets/stages/monument-anime.webp'},
+ {id:7,name:'BAYWALK',sub:'Ormoc Baywalk and port at sunset',img:'assets/stages/ormoc-baywalk-anime.webp'},
+ {id:8,name:'LAKE DANAO',sub:'Lake Danao, Ormoc highlands',img:'assets/stages/lake-danao-anime.webp'},
+ {id:9,name:'EVSU GATE',sub:'EVSU Ormoc Campus entrance',img:'assets/stages/evsu-gate-anime.webp'},
+ {id:10,name:'SUPERDOME',sub:'Ormoc City Superdome at dusk',img:'assets/stages/ormoc-superdome-anime.webp'},
  {id:0,name:'SUNSET CITY',sub:'Rooftops under a violet sunset',grad:'linear-gradient(180deg,#312e81,#7c3aed 45%,#f472b6 75%,#fbbf24)'},
  {id:1,name:'BEACH NIGHT',sub:'Moonlit shore and teal waves',grad:'linear-gradient(180deg,#020617,#0c2d57 50%,#155e75 80%,#2dd4bf)'},
  {id:2,name:'NEON ARENA',sub:'Underground neon fight pit',grad:'linear-gradient(180deg,#1b0533,#581c87 50%,#a21caf 80%,#fb7185)'}];
@@ -1128,7 +1141,7 @@ function drawAnimeFX(){
 }
 function drawStage(){
   if(stage>=3){const im=stageImgs[stage];
-    ctx.fillStyle={3:'#1b2a5e',4:'#7c2d12',5:'#3b2f4a',6:'#334155'}[stage]||'#111';ctx.fillRect(0,0,W,H);
+    ctx.fillStyle={3:'#1b2a5e',4:'#7c2d12',5:'#3b2f4a',6:'#334155',7:'#7c2d12',8:'#14532d',9:'#14532d',10:'#312e81'}[stage]||'#111';ctx.fillRect(0,0,W,H);
     if(im&&im.complete&&im.naturalWidth){ctx.imageSmoothingEnabled=true;
       ctx.drawImage(im,0,0,W,H);}
     drawAnimeFX();
