@@ -742,10 +742,36 @@ const SAMPLE_SRC={hit:'assets/sfx/hit-punch.mp3',swing:'assets/sfx/swing-whoosh.
 /* Enhanced C intro: HTMLAudio so it plays instantly on the PRESS START tap (autoplay-safe) */
 const introAudio=new Audio(SAMPLE_SRC.intro);introAudio.preload='auto';introAudio.volume=1;
 let introPlayed=false;
+/* A Arcade Rock BGM (user pick): PRESS START intro first, then this loops in
+   menu / stage / character select / online lobby. Pag sugod sa fight
+   (startMatch) mohunong ang BGM — fight sounds ra. Balik menu/select = resume. */
+const BGM_VOL=.32;
+const bgmAudio=new Audio('assets/sfx/bgm-arcade-rock.mp3');
+bgmAudio.preload='auto';bgmAudio.loop=true;bgmAudio.volume=BGM_VOL;
+let bgmWanted=false,bgmFadeT=null;
+function introPlaying(){return introPlayed&&!introAudio.paused&&!introAudio.ended;}
+function maybeStartBgm(){if(!soundOn||!bgmWanted||introPlaying())return;
+  if(bgmFadeT){clearInterval(bgmFadeT);bgmFadeT=null;}
+  bgmAudio.volume=BGM_VOL;
+  if(bgmAudio.paused){const p=bgmAudio.play();if(p&&p.catch)p.catch(()=>{});}}
+function menuBgm(){bgmWanted=true;maybeStartBgm();}
+function stopBgm(){bgmWanted=false;
+  if(bgmAudio.paused)return;
+  if(bgmFadeT)clearInterval(bgmFadeT);
+  const t0=performance.now(),v0=bgmAudio.volume;
+  bgmFadeT=setInterval(()=>{const k=(performance.now()-t0)/250;
+    if(k>=1){clearInterval(bgmFadeT);bgmFadeT=null;
+      try{bgmAudio.pause();}catch(e){}bgmAudio.volume=BGM_VOL;}
+    else bgmAudio.volume=Math.max(0,v0*(1-k));},30);}
+function pauseBgm(){if(bgmFadeT){clearInterval(bgmFadeT);bgmFadeT=null;}
+  try{bgmAudio.pause();}catch(e){}bgmAudio.volume=BGM_VOL;}
+introAudio.addEventListener('ended',maybeStartBgm);
 function playIntro(){if(!soundOn||introPlayed)return;introPlayed=true;
   try{introAudio.currentTime=0;const p=introAudio.play();
     if(p&&p.catch)p.catch(()=>{if(!playSample('intro',1,1))beep(880,.3,'square',.18,220);});
-  }catch(e){if(!playSample('intro',1,1))beep(880,.3,'square',.18,220);}}
+  }catch(e){if(!playSample('intro',1,1))beep(880,.3,'square',.18,220);}
+  /* BGM sunod human sa intro (fallback kung dili mo-fire ang 'ended') */
+  setTimeout(maybeStartBgm,((introAudio.duration||4)*1000)+200);}
 function stopIntro(){try{introAudio.pause();introAudio.currentTime=0;}catch(e){}}
 let sampleData={},sampleBufs={};
 Object.entries(SAMPLE_SRC).forEach(([k,src])=>{fetch(src).then(r=>r.arrayBuffer()).then(b=>{sampleData[k]=b;decodeSamples();}).catch(()=>{});});
@@ -790,7 +816,7 @@ function sfx(n){if(!soundOn)return;
   else if(n==='select'){/* H Drum Tick (user pick) UI click */
     if(!playSample('click',.9,1)){beep(587,.09,'sine',.05,180);}}
 }
-$('#soundBtn').onclick=e=>{soundOn=!soundOn;if(!soundOn)stopIntro();e.target.textContent='Sound: '+(soundOn?'ON':'OFF');applySettings();};
+$('#soundBtn').onclick=e=>{soundOn=!soundOn;if(!soundOn){stopIntro();pauseBgm();}else maybeStartBgm();e.target.textContent='Sound: '+(soundOn?'ON':'OFF');applySettings();};
 
 /* ---------- FIGHT ---------- */
 const cv=$('#cv'),ctx=cv.getContext('2d'),W=960,H=540,GROUND=462;
@@ -798,7 +824,7 @@ let F=[],projs=[],parts=[],floats=[],beams=[],shake=0,roundNum=1,wins=[0,0],time
 function mkFighter(ci,side){const c=CH[ci];return{ci,c,x:side?720:240,y:GROUND,vy:0,vx:0,face:side?-1:1,
   hp:c.hp,max:c.hp,en:30,state:'idle',stun:0,atkT:0,atkKind:'punch',atkCd:0,skillCd:0,blocking:false,moving:0,animT:Math.random(),
   dashT:0,dashHit:false,invuln:0,aiT:0,aiPlan:{},hurtT:0,dead:false,jumpBuf:0,prevJump:false,blockT:0,landT:0,walkPhase:0,stepSide:0,idleSeed:side*2.7+ci*.37};}
-function startMatch(){wins=[0,0];roundNum=1;startRound();
+function startMatch(){stopBgm();stopIntro();wins=[0,0];roundNum=1;startRound();
   document.body.classList.add('inFight');
   $('#stageScreen').style.display='none';$('#charScreen').style.display='none';$('#fightScreen').style.display='block';
   $('#touch2').style.display=(mode==='2p'&&matchMedia('(pointer:coarse)').matches)?'flex':'none';
@@ -1334,21 +1360,21 @@ try{const sv=JSON.parse(localStorage.getItem('bf_settings')||'null');
   if(sv){soundOn=sv.sound!==false;diff=[0,1,2].includes(sv.diff)?sv.diff:1;
     shakeOn=sv.shake!==false;roundTime=sv.time===60?60:99;btnOpacity=Math.min(100,Math.max(20,+sv.opacity||100));}}catch(e){}
 applySettings();renderStages();
-[['segSound',v=>{soundOn=!!v;if(!soundOn)stopIntro();}],['segDiff',v=>diff=v],['segShake',v=>shakeOn=!!v],['segTime',v=>roundTime=v]]
+[['segSound',v=>{soundOn=!!v;if(!soundOn){stopIntro();pauseBgm();}else maybeStartBgm();}],['segDiff',v=>diff=v],['segShake',v=>shakeOn=!!v],['segTime',v=>roundTime=v]]
 .forEach(([id,fn])=>document.querySelectorAll('#'+id+' button').forEach(b=>
   b.onclick=()=>{fn(+b.dataset.v);applySettings();sfx('select');}));
 document.querySelectorAll('.opacSlider').forEach(r=>r.addEventListener('input',()=>{btnOpacity=+r.value;applySettings();}));
 
 function hideAllScreens(){['#loadingScreen','#menuScreen','#settingsScreen','#stageScreen','#charScreen','#fightScreen','#onlineScreen','#lobbyScreen']
   .forEach(id=>$(id).style.display='none');}
-function showMenu(){phase='menu';document.body.classList.remove('inFight');hideAllScreens();
+function showMenu(){phase='menu';document.body.classList.remove('inFight');hideAllScreens();menuBgm();
   $('#menuScreen').style.display='flex';window.scrollTo(0,0);}
 /* SFV flow: main menu -> STAGE SELECT -> CHARACTER SELECT -> fight */
 function showStageSelect(m){if(m)mode=m;
   document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('on',x.dataset.mode===mode));
-  hideAllScreens();$('#stageScreen').style.display='flex';phase='menu';renderStages();window.scrollTo(0,0);}
+  hideAllScreens();$('#stageScreen').style.display='flex';phase='menu';renderStages();menuBgm();window.scrollTo(0,0);}
 function showCharSelect(){hideAllScreens();$('#charScreen').style.display='flex';
-  phase='menu';renderStages();syncSelect();window.scrollTo(0,0);}
+  phase='menu';renderStages();syncSelect();menuBgm();window.scrollTo(0,0);}
 function showSelect(m){showStageSelect(m);}
 $('#stageBackBtn').onclick=()=>{sfx('select');showMenu();};
 $('#confirmStageBtn').onclick=()=>{sfx('fight');activeSlot=0;detailIdx=pick[0];showCharSelect();};
@@ -1475,7 +1501,7 @@ let remoteInp={},prevRemoteJump=false,netSendT=0,guestSendT=0,lastAnnSeqSeen=0,p
 function isOnline(){return mode==='host'||mode==='guest';}
 function netSend(m){try{if(net.conn&&net.conn.open)net.conn.send(m);}catch(e){}}
 function setNetStatus(t){$('#netStatus').textContent=t||'';}
-function showOnline(){document.body.classList.remove('inFight');hideAllScreens();phase='menu';
+function showOnline(){document.body.classList.remove('inFight');hideAllScreens();phase='menu';menuBgm();
   $('#onlineScreen').style.display='flex';window.scrollTo(0,0);}
 function makeCode(){const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let c='';
   for(let i=0;i<5;i++)c+=A[Math.floor(Math.random()*A.length)];return c;}
@@ -1543,7 +1569,7 @@ function onNetMsg(m){
     $('#lobbyStatus').textContent='Ni-leave ang barkada.';}
 }
 function enterLobby(){
-  document.body.classList.remove('inFight');hideAllScreens();phase='menu';
+  document.body.classList.remove('inFight');hideAllScreens();phase='menu';menuBgm();
   net.myReady=false;net.oppReady=false;remoteInp={};
   $('#lobbyScreen').style.display='flex';window.scrollTo(0,0);renderLobby();
   netSend({t:'hello',pick:net.myPick,stage});
@@ -1672,7 +1698,7 @@ function guestTick(dt){
   shake*=Math.pow(.001,dt);if(shake<.1)shake=0;
 }
 
-window.__bf={CH,startMatch,keys,touchIn,get sfxReady(){return Object.keys(sampleBufs)},playSample,get F(){return F},get phase(){return phase},get introStep(){return introStep},bodyCollision,sfx,useSkill,melee,setPick(a,b){pick=[a,b];syncSelect()},setStage(s){stage=s;renderStages()},get stage(){return stage},showMenu,showSelect,showStageSelect,showCharSelect,STAGES,get pick(){return pick},get activeSlot(){return activeSlot},get settings(){return{sound:soundOn,diff,shake:shakeOn,time:roundTime,opacity:btnOpacity}},get mode(){return mode},get net(){return net},showOnline,enterLobby,renderLobby,hostGame,joinGame,snapshot,applySnapshot,get remoteInp(){return remoteInp},get intro(){return{played:introPlayed,paused:introAudio.paused,currentTime:introAudio.currentTime,duration:introAudio.duration,readyState:introAudio.readyState}}};
+window.__bf={CH,startMatch,keys,touchIn,get sfxReady(){return Object.keys(sampleBufs)},playSample,get F(){return F},get phase(){return phase},get introStep(){return introStep},bodyCollision,sfx,useSkill,melee,setPick(a,b){pick=[a,b];syncSelect()},setStage(s){stage=s;renderStages()},get stage(){return stage},showMenu,showSelect,showStageSelect,showCharSelect,STAGES,get pick(){return pick},get activeSlot(){return activeSlot},get settings(){return{sound:soundOn,diff,shake:shakeOn,time:roundTime,opacity:btnOpacity}},get mode(){return mode},get net(){return net},showOnline,enterLobby,renderLobby,hostGame,joinGame,snapshot,applySnapshot,get remoteInp(){return remoteInp},get intro(){return{played:introPlayed,paused:introAudio.paused,currentTime:introAudio.currentTime,duration:introAudio.duration,readyState:introAudio.readyState}},get bgm(){return{wanted:bgmWanted,paused:bgmAudio.paused,currentTime:bgmAudio.currentTime,duration:bgmAudio.duration,loop:bgmAudio.loop,volume:bgmAudio.volume}}};
 {const q=new URLSearchParams(location.search);
  if(q.has('stage'))window.__bf.setStage(+q.get('stage'));
  if(q.has('fight')){$('#loadingScreen').style.display='none';setTimeout(startMatch,300);}
