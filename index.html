@@ -726,8 +726,8 @@ const CH=[
 {id:'dave',sleeve:'#14161c',name:'DAVE',color:'#818cf8',hp:110,spd:.9,pow:1.15,skill:{name:'Kraken Grab',type:'grab',dmg:16,desc:'A kraken tentacle grabs and slams the enemy up close.'},ult:'Release the Kraken'},
 {id:'stevene',sleeve:'#1b2436',name:'STEVENE',color:'#60a5fa',hp:95,spd:1.2,pow:1.0,skill:{name:'Lightning Rush',type:'rush',dmg:15,desc:'Dashes in with a lightning-fast multi-hit rush.'},ult:'Thunder God Combo'},
 /* STORY MODE enemies (indices 10+, not in character select) */
-{id:'tanod',sleeve:'#1e3a5f',name:'TANOD BERTO',color:'#facc15',hp:85,spd:.95,pow:.85,skill:{name:'Baton Rush',type:'dash',dmg:11,desc:'Barangay tanod baton rush.'},ult:'Curfew Enforcement'},
-{id:'tanod',sleeve:'#1e3a5f',name:'CHIEF DOMENG',color:'#facc15',hp:100,spd:1.0,pow:.95,skill:{name:'Baton Rush',type:'dash',dmg:13,desc:'Chief tanod baton rush.'},ult:'Barangay Lockdown'},
+{id:'tanod',sleeve:'#1e3a5f',name:'TANOD BERTO',color:'#facc15',hp:85,spd:.95,pow:.85,skill:{name:'Bunal Baton',type:'bunal',dmg:11,desc:'Bunal! Baton strike — ma-stun ka 1.2s kung maigo. Block aron dili ma-stun.'},ult:'Curfew Enforcement'},
+{id:'tanod',sleeve:'#1e3a5f',name:'CHIEF DOMENG',color:'#facc15',hp:100,spd:1.0,pow:.95,skill:{name:'Chief Bunal Baton',type:'bunal',dmg:13,desc:'Chief bunal! Kusog baton strike — ma-stun ka 1.2s kung maigo. Block aron dili ma-stun.'},ult:'Barangay Lockdown'},
 {id:'kapre',sleeve:'#5b3a29',name:'KAPRE',color:'#a16207',hp:115,spd:.85,pow:1.1,skill:{name:'Cigar Smoke Wave',type:'wave',dmg:14,desc:'Kapre cigar smoke wave.'},ult:'Balete Giant Slam',hgtMul:1.08},
 {id:'manananggal',sleeve:'#7f1d1d',name:'MANANANGGAL',color:'#e11d48',hp:95,spd:1.15,pow:1.0,skill:{name:'Wing Slash Rush',type:'rush',dmg:14,desc:'Manananggal wing slash rush.'},ult:'Midnight Wing Storm'},
 {id:'manananggal',sleeve:'#7f1d1d',name:'ASWANG QUEEN',color:'#e11d48',hp:110,spd:1.2,pow:1.1,skill:{name:'Wing Slash Rush',type:'rush',dmg:16,desc:'Aswang queen wing slash.'},ult:'Aswang Midnight Feast'},
@@ -899,17 +899,17 @@ $('#soundBtn').onclick=e=>{soundOn=!soundOn;if(!soundOn){stopIntro();pauseBgm();
 
 /* ---------- FIGHT ---------- */
 const cv=$('#cv'),ctx=cv.getContext('2d'),W=960,H=540,GROUND=462;
-let F=[],projs=[],parts=[],floats=[],beams=[],shake=0,roundNum=1,wins=[0,0],timer=99,phase='intro',phaseT=0,introStep=-1,paused=false,lastT=0,combo={n:0,who:-1,t:0},flashT=0,flashTxt='';
+let F=[],projs=[],parts=[],floats=[],beams=[],bunalFx=[],shake=0,roundNum=1,wins=[0,0],timer=99,phase='intro',phaseT=0,introStep=-1,paused=false,lastT=0,combo={n:0,who:-1,t:0},flashT=0,flashTxt='';
 function mkFighter(ci,side){const c=CH[ci];return{ci,c,x:side?720:240,y:GROUND,vy:0,vx:0,face:side?-1:1,
   hp:c.hp,max:c.hp,en:30,state:'idle',stun:0,atkT:0,atkKind:'punch',atkCd:0,skillCd:0,blocking:false,moving:0,animT:Math.random(),
-  dashT:0,dashHit:false,invuln:0,aiT:0,aiPlan:{},hurtT:0,dead:false,jumpBuf:0,prevJump:false,blockT:0,landT:0,walkPhase:0,stepSide:0,idleSeed:side*2.7+ci*.37};}
+  dashT:0,dashHit:false,bunalT:0,bunalUlt:false,invuln:0,aiT:0,aiPlan:{},hurtT:0,dead:false,jumpBuf:0,prevJump:false,blockT:0,landT:0,walkPhase:0,stepSide:0,idleSeed:side*2.7+ci*.37};}
 function startMatch(){stopBgm();stopIntro();wins=[0,0];roundNum=1;if(mode==='story'){storyRoundHp=[];storyDone=false;}startRound();
   document.body.classList.add('inFight');
   $('#stageScreen').style.display='none';$('#charScreen').style.display='none';$('#storyScreen').style.display='none';$('#storyResult').style.display='none';$('#fightScreen').style.display='block';
   $('#touch2').style.display=(mode==='2p'&&matchMedia('(pointer:coarse)').matches)?'flex':'none';
   window.scrollTo({top:0,behavior:'smooth'});}
 function startRound(){pressAt[0]={};pressAt[1]={};F=[mkFighter(pick[0],0),mkFighter(pick[1],1)];projs=[];parts=[];floats=[];beams=[];
-  timer=roundTime;phase='intro';phaseT=4.15;introStep=-1;combo={n:0,who:-1,t:0};
+  bunalFx=[];timer=roundTime;phase='intro';phaseT=4.15;introStep=-1;combo={n:0,who:-1,t:0};
   $('#n1').textContent=CH[pick[0]].name;$('#n2').textContent=CH[pick[1]].name;
   $('#lab1').textContent=mode==='guest'?'PLAYER 1 • HOST':'PLAYER 1';
   $('#lab2').textContent=mode==='cpu'?'CPU':mode==='story'?'STORY ENEMY':mode==='guest'?'YOU':mode==='host'?'PLAYER 2 • ONLINE':'PLAYER 2';
@@ -978,7 +978,7 @@ function sparks(x,y,color,n=14,spd=260){for(let i=0;i<n;i++){const a=Math.random
 function dealDamage(att,def,dmg,opts={}){
   if(def.dead||def.invuln>0)return false;
   const blocked=(def.blocking||def.blockHeld||def.awayHeld)&&def.y>=GROUND-2&&def.stun<=0&&!opts.unblockable;
-  const final=blocked?Math.max(1,Math.round(dmg*.15)):Math.round(dmg);
+  def.lastBlocked=blocked;const final=blocked?Math.max(1,Math.round(dmg*.15)):Math.round(dmg);
   def.hp=Math.max(0,def.hp-final);def.hurtT=.18;
   att.en=Math.min(100,att.en+final*.55);def.en=Math.min(100,def.en+final*.4);
   floats.push({x:def.x,y:def.y-215,t:0,txt:(blocked?'BLOCK ':'')+final,color:blocked?'#93c5fd':'#fde047'});
@@ -1015,7 +1015,10 @@ function useSkill(att,def,ult){
   else sfx(s.type==='proj'||s.type==='wave'||s.type==='beam'?'fire':'skill');
   sparks(att.x,att.y-120,att.c.color,ult?36:18,320);
   const dir=att.face;
-  if(s.type==='proj')projs.push({x:att.x+dir*55,y:att.y-135,vx:dir*(ult?560:460),r:ult?34:24,dmg:s.dmg*mul,att,color:att.c.color,kind:'orb',spin:0});
+  if(s.type==='bunal'){ // TANOD BUNAL: windup, then baton strike that stuns
+    att.atkKind='bunal';att.atkT=ult?.65:.55;att.bunalT=.2;att.bunalUlt=ult;att.bunalDmg=s.dmg*mul;
+    att.vx=dir*(ult?260:200);sfx('swing');}
+  else if(s.type==='proj')projs.push({x:att.x+dir*55,y:att.y-135,vx:dir*(ult?560:460),r:ult?34:24,dmg:s.dmg*mul,att,color:att.c.color,kind:'orb',spin:0});
   else if(s.type==='wave')projs.push({x:att.x+dir*60,y:GROUND-8,vx:dir*(ult?430:350),r:ult?52:38,dmg:s.dmg*mul,att,color:att.c.color,kind:'wave',spin:0});
   else if(s.type==='beam'||s.type==='stun'){
     beams.push({x:att.x+dir*50,y:att.y-140,dir,len:ult?900:620,t:.28,color:att.c.color,big:ult});
@@ -1039,11 +1042,12 @@ function aiControl(f,foe,dt){
   const d=mode==='story'?storyDiff:diff;const react=[.55,.38,.24][d],aggro=[.35,.55,.8][d];
   if(f.aiT<=0){f.aiT=react*(0.7+Math.random()*.7);const r=Math.random();
     f.aiPlan={move:0,block:false};
-    if(dist>330){f.aiPlan.move=dir;if(r<aggro*.55)f.aiPlan.act='skill';else if(r<aggro*.7)f.aiPlan.act='jump';}
-    else if(dist>130){f.aiPlan.move=dir;if(r<aggro*.4)f.aiPlan.act='skill';else if(r<aggro*.55)f.aiPlan.act='kick';else if(r<aggro*.65)f.aiPlan.act='heavy';}
+    const bunal=f.c.skill.type==='bunal';
+    if(dist>330){f.aiPlan.move=dir;if(r<aggro*.55&&!bunal)f.aiPlan.act='skill';else if(r<aggro*.7)f.aiPlan.act='jump';}
+    else if(dist>130){f.aiPlan.move=dir;if(r<aggro*.4&&(!bunal||dist<215))f.aiPlan.act='skill';else if(r<aggro*.55)f.aiPlan.act='kick';else if(r<aggro*.65)f.aiPlan.act='heavy';}
     else{if(r<aggro*.55){const q=Math.random();f.aiPlan.act=q<.45?'light':q<.75?'kick':'heavy';}
       else if(r<aggro*.75)f.aiPlan.act='skill';else if(r<.92)f.aiPlan.block=true;else f.aiPlan.move=-dir;}
-    if(f.en>=100&&dist<520&&Math.random()<.85)f.aiPlan.act='ult';
+    if(f.en>=100&&dist<(bunal?240:520)&&Math.random()<.85)f.aiPlan.act='ult';
     // react to incoming projectile
     if(projs.some(p=>p.att===foe&&Math.abs(p.x-f.x)<190)&&Math.random()<[.3,.55,.8][d])
       f.aiPlan={move:0,block:Math.random()<.7,act:Math.random()<.3?'jump':null};
@@ -1090,6 +1094,16 @@ function stepFighter(f,foe,inp,dt){
       dealDamage(f,foe,f.dashDmg,{kb:f.dashUlt?460:300,stun:.5,launch:f.dashUlt});
       if(f.c.skill.type==='rush'&&!foe.dead){combo.n+=2;}}
     if(f.dashT<=0)f.vx*=.25;}
+  if(f.bunalT>0){f.bunalT-=dt;
+    if(f.bunalT<=0&&phase==='fight'&&!f.dead){const ult=f.bunalUlt,dir=f.face;
+      bunalFx.push({x:f.x+dir*58,y:f.y-138,dir,t:.26,big:ult});
+      sfx('swingHeavy');
+      const dx=(foe.x-f.x)*dir;
+      if(dx>-16&&dx<(ult?225:198)&&Math.abs(foe.y-f.y)<165){
+        const hit=dealDamage(f,foe,f.bunalDmg,{kb:ult?380:240,stun:ult?1.8:1.2});
+        if(hit&&!foe.lastBlocked&&!foe.dead){floats.push({x:foe.x,y:foe.y-248,t:0,txt:'STUNNED!',color:'#fde047'});
+          sparks(foe.x,foe.y-168,'#fde047',18,200);sfx('hitHeavy');}
+      }}}
   if(f.moving&&grounded){f.walkPhase+=Math.abs(f.vx)*dt/30;
     const side=Math.floor(f.walkPhase)%2;if(side!==f.stepSide){f.stepSide=side;sfx('step');
       sparks(f.x-f.moving*18,GROUND,'rgba(255,255,255,.45)',2,55);}}
@@ -1097,7 +1111,7 @@ function stepFighter(f,foe,inp,dt){
   f.vy+=2050*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;
   if(f.y>=GROUND){f.y=GROUND;f.vy=0;
     if(wasAir){f.landT=.14;sparks(f.x,GROUND,'rgba(255,255,255,.65)',8,110);sfx('land');}
-    if(f.stun<=0&&f.dashT<=0)f.vx*=Math.pow(.001,dt);}
+    if(f.dashT<=0)f.vx*=Math.pow(.001,dt);}
   f.x=Math.max(55,Math.min(W-55,f.x));
 }
 function bodyCollision(){
@@ -1165,6 +1179,7 @@ function update(dt){
     if(Math.abs(p.x-def.x)<p.r+34&&p.y>def.y-205&&p.y<def.y+10){dealDamage(p.att,def,p.dmg,{kb:300,stun:.45});return false;}
     return p.x>-60&&p.x<W+60;});
   beams=beams.filter(b=>{b.t-=dt;return b.t>0});
+  bunalFx=bunalFx.filter(b=>{b.t-=dt;return b.t>0});
   parts=parts.filter(p=>{p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=700*dt;return p.t<p.life});
   floats=floats.filter(f=>{f.t+=dt;f.y-=46*dt;return f.t<.9});
   shake*=Math.pow(.001,dt);if(shake<.1)shake=0;
@@ -1330,7 +1345,7 @@ function drawStage(){
 function frameFor(f){
   if(f.dead)return f.y<GROUND-4?'jump1':'defeated';
   if(f.blocking)return'block';
-  if(f.atkT>0)return f.atkKind==='kick'?'kick':f.atkT>.16?'punch0':'punch1';
+  if(f.atkT>0)return f.atkKind==='kick'?'kick':f.atkKind==='bunal'?(f.bunalT>0?'punch0':'punch1'):f.atkT>.16?'punch0':'punch1';
   if(f.y<GROUND-4)return f.vy<0?'jump0':'jump1';
   if(f.dashT>0)return'run'+(Math.floor(f.animT*16)%4);
   if(f.moving){const back=f.moving!==f.face;const idx=Math.floor(f.walkPhase)%4;return 'walk'+(back?(4-idx)%4:idx);}
@@ -1383,6 +1398,13 @@ function drawFighter(f){
   ctx.filter='none';
   if(f.blocking)drawGuard(f);
   ctx.restore();
+  if(f.stun>.55&&!f.dead){const tt=performance.now()/170; // dizzy stars circling head
+    for(let i=0;i<3;i++){const a=tt+i*2.09,sx=f.x+Math.cos(a)*34,sy=f.y-182+Math.sin(a)*9;
+      ctx.save();ctx.translate(sx,sy);ctx.rotate(a);ctx.fillStyle='#fde047';
+      ctx.strokeStyle='#92400e';ctx.lineWidth=1.4;ctx.beginPath();
+      for(let k=0;k<10;k++){const rr=k%2?4.5:10.5,aa=k*Math.PI/5-Math.PI/2;
+        k?ctx.lineTo(Math.cos(aa)*rr,Math.sin(aa)*rr):ctx.moveTo(Math.cos(aa)*rr,Math.sin(aa)*rr);}
+      ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();}}
   if(f.en>=100&&phase==='fight'){ctx.fillStyle='#fde047';ctx.font='900 15px system-ui';ctx.textAlign='center';
     ctx.fillText('ULT READY',f.x,f.y-178+Math.sin(performance.now()/160)*3);}
 }
@@ -1401,6 +1423,19 @@ function draw(){
       ctx.fillStyle=grd;const bh=b.big?64:38;
       ctx.fillRect(Math.min(b.x,b.x+b.dir*b.len),b.y-bh/2,b.len,bh);
       ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(b.x,b.y,bh*.62,0,7);ctx.fill();}
+    ctx.restore();});
+  // tanod bunal baton arc
+  bunalFx.forEach(b=>{ctx.save();ctx.translate(b.x,b.y);ctx.scale(b.dir,1);
+    const p=1-b.t/.26,R=b.big?128:104;
+    ctx.globalAlpha=Math.min(1,b.t*5);
+    ctx.strokeStyle='rgba(253,224,71,.85)';ctx.lineWidth=b.big?20:15;ctx.lineCap='round';
+    ctx.beginPath();ctx.arc(0,0,R,-2.15+p*2.5,-1.55+p*2.5);ctx.stroke();
+    ctx.strokeStyle='#fff';ctx.lineWidth=6;
+    ctx.beginPath();ctx.arc(0,0,R,-1.95+p*2.5,-1.5+p*2.5);ctx.stroke();
+    const a=-1.5+p*2.5; // baton stick at arc tip
+    ctx.strokeStyle='#7c4a21';ctx.lineWidth=9;
+    ctx.beginPath();ctx.moveTo(Math.cos(a)*(R-46),Math.sin(a)*(R-46));
+    ctx.lineTo(Math.cos(a)*(R+16),Math.sin(a)*(R+16));ctx.stroke();
     ctx.restore();});
   // projectiles
   projs.forEach(p=>{ctx.save();ctx.translate(p.x,p.y);
@@ -1867,6 +1902,7 @@ function sendGuestInput(){
       skill:!!(keys['h']||touchIn[0].skill||L('skill')),ult:!!(keys['j']||touchIn[0].ult||L('ult'))}});
 }
 function guestTick(dt){
+  bunalFx=bunalFx.filter(b=>{b.t-=dt;return b.t>0});
   guestSendT-=dt;
   if(guestSendT<=0){guestSendT=1/30;sendGuestInput();}
   parts=parts.filter(p=>{p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=700*dt;return p.t<p.life});
