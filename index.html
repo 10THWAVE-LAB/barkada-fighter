@@ -138,6 +138,7 @@ canvas{width:100%;height:100%;display:block}
 .menuBtn:hover{transform:translateX(8px) scale(1.015);filter:brightness(1.13) drop-shadow(0 10px 12px rgba(0,0,0,.6))}
 .menuBtn:active{transform:scale(.985)}
 .menuBtn.play{--btnbg:linear-gradient(180deg,#ff5a4e 0%,#e11d2e 42%,#a30d24 72%,#6d0718 100%)}
+.menuBtn.story{--btnbg:linear-gradient(180deg,#4ade80 0%,#16a34a 45%,#15803d 75%,#14532d 100%)}
 .menuBtn.multi{--btnbg:linear-gradient(180deg,#35c4f3 0%,#1d7fe0 45%,#1550b8 75%,#0b2f7a 100%)}
 .menuBtn.set{--btnbg:linear-gradient(180deg,#46536b 0%,#26344d 48%,#141e33 78%,#0a1122 100%)}
 .fighterStrip{position:relative;display:grid;grid-template-columns:repeat(10,1fr);gap:7px;width:min(1040px,97vw);
@@ -174,6 +175,44 @@ canvas{width:100%;height:100%;display:block}
 .menuLink:hover{color:#fff}
 @media(max-width:560px){.menuBtn small{letter-spacing:.6px}.menuFoot{font-size:9.5px;letter-spacing:1px;padding:8px 22px}.menuBtns{gap:12px;margin-top:20px}.menuBtn{min-height:78px;padding:10px 24px 10px 20px;gap:14px}.fighterStrip{gap:3px;padding:12px 10px 20px;margin-top:26px}.fighterStrip img{height:54px}.fighterStrip button{border-width:1px}.setRow{flex-wrap:wrap}}
 
+/* STORY MODE */
+#storyScreen{display:none;justify-content:flex-start}
+.storyWrap{width:min(1060px,98vw)}
+.storyHead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.storyStarsTotal{color:#fde047;font-weight:900;letter-spacing:1px;text-shadow:0 2px 6px #000;white-space:nowrap}
+.storyPickLbl{color:#e2e8f0;font-weight:900;letter-spacing:2px;font-size:12px;margin:10px 0 6px;text-shadow:0 2px 6px #000}
+.storyPick{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.storyPick button{background:rgba(10,13,28,.85);border:2px solid rgba(125,211,252,.5);border-radius:10px;padding:3px 4px 2px;cursor:pointer;color:#fff}
+.storyPick button.sel{border-color:#ffd166;box-shadow:0 0 16px rgba(255,176,32,.8)}
+.storyPick img{height:52px;display:block;margin:0 auto;object-fit:contain}
+.storyPick span{font-size:8.5px;font-weight:900;letter-spacing:.4px}
+.storyGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.storyCard{position:relative;border:2px solid #c9973f;border-radius:14px;overflow:hidden;cursor:pointer;color:#fff;text-align:center;
+ background:linear-gradient(180deg,rgba(21,26,46,.92),rgba(5,8,18,.96));padding:8px 6px 10px;transition:transform .12s,filter .12s}
+.storyCard:hover{transform:translateY(-3px);filter:brightness(1.15)}
+.storyCard.locked{opacity:.45;filter:grayscale(.8);cursor:not-allowed}
+.storyCard .ch{font-size:11px;font-weight:900;letter-spacing:2px;color:#ffd98a}
+.storyCard img{height:104px;object-fit:contain;display:block;margin:2px auto;filter:drop-shadow(0 8px 8px rgba(0,0,0,.6))}
+.storyCard .nm{font-size:clamp(14px,2.4vw,20px);font-weight:900;font-style:italic;line-height:1.05;text-shadow:0 2px 0 #7c2d12,0 4px 10px #000}
+.storyCard .st{font-size:10.5px;font-weight:800;letter-spacing:1px;color:#bae6fd;margin-top:3px;text-transform:uppercase}
+.storyCard .stars{font-size:20px;letter-spacing:3px;color:#fde047;text-shadow:0 2px 6px #000;margin-top:2px}
+.storyCard .stars .off{color:rgba(255,255,255,.28)}
+.storyCard.boss{border-color:#fde047;box-shadow:0 0 22px rgba(250,204,21,.45)}
+#storyResult{display:none;z-index:80;background:rgba(3,5,14,.72)}
+.storyResultPanel{background:linear-gradient(180deg,rgba(21,26,46,.97),rgba(5,8,18,.98));border:2px solid #c9973f;border-radius:18px;
+ padding:22px 26px;width:min(520px,94vw);box-shadow:0 24px 60px rgba(0,0,0,.7)}
+.storyResultPanel h2{margin:0;font-size:clamp(30px,7vw,46px);font-weight:900;font-style:italic;letter-spacing:1px;
+ background:linear-gradient(180deg,#fff 15%,#ffd166 55%,#ff7b00 85%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.storyResultStars{font-size:52px;letter-spacing:8px;color:#fde047;text-shadow:0 4px 18px rgba(250,204,21,.5);margin:6px 0}
+.storyResultStars .off{color:rgba(255,255,255,.25);text-shadow:none}
+.storyResultTxt{color:#e2e8f0;font-weight:700;line-height:1.55;font-size:14px}
+.storyResultBtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+@media(orientation:landscape) and (max-height:520px){
+ .storyGrid{grid-template-columns:repeat(8,1fr);gap:6px;margin-top:8px}
+ .storyCard img{height:64px}.storyCard .nm{font-size:12px}.storyCard .stars{font-size:13px;letter-spacing:1px}
+ .storyCard .st{font-size:8px}.storyPick img{height:36px}.storyPickLbl{margin:4px 0 3px}
+ #storyScreen .logo{font-size:30px}
+}
 /* SFV-STYLE STAGE SELECT + CHARACTER SELECT */
 #stageScreen,#charScreen{display:none;justify-content:flex-start;background:radial-gradient(1000px 560px at 50% -10%,#1d2c63 0%,#070b1c 58%)}
 #charScreen{background:#050914;padding-left:10px;padding-right:10px}
@@ -384,12 +423,12 @@ html,body{overscroll-behavior:none}
  #menuScreen{justify-content:center;overflow:hidden;padding-top:calc(6px + env(safe-area-inset-top))}
  #menuScreen .logo{font-size:clamp(30px,9.5vh,42px)}
  #menuScreen .sub{font-size:10px;margin-top:2px}
- .menuBtns{gap:8px;margin:10px 0 2px;width:min(640px,78vw)}
- .menuBtn{min-height:54px;padding:6px 30px 6px 24px;gap:16px;font-size:clamp(26px,7.5vh,34px)}
- .menuBtn .btnIcon{width:40px;height:40px}
- .menuBtn small{margin-top:3px;font-size:9.5px;letter-spacing:1.1px}
- .fighterStrip{width:min(980px,97vw);gap:5px;margin-top:12px;padding:9px 16px 15px}
- .fighterStrip img{height:52px}
+ .menuBtns{gap:6px;margin:7px 0 2px;width:min(640px,78vw)}
+ .menuBtn{min-height:43px;padding:4px 30px 4px 24px;gap:14px;font-size:clamp(21px,6vh,28px)}
+ .menuBtn .btnIcon{width:32px;height:32px}
+ .menuBtn small{margin-top:2px;font-size:8.5px;letter-spacing:1px}
+ .fighterStrip{width:min(980px,97vw);gap:5px;margin-top:9px;padding:7px 16px 13px}
+ .fighterStrip img{height:42px}
  .fighterStrip button{padding:3px 1px 4px}
  .fighterStrip button.sel::after{bottom:-12px;border-top-width:9px}
  .menuFoot{margin-top:-11px;padding:5px 26px;font-size:10.5px;letter-spacing:1.4px}
@@ -440,11 +479,27 @@ html,body{overscroll-behavior:none}
   <div class="sub">10 Fighters &bull; 10 Unique Skills &bull; Best of 3 Rounds</div>
   <div class="menuBtns">
     <button class="menuBtn play" id="menuPlay"><span class="btnIcon"><svg viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M28 30h44a20 20 0 0 1 19 25l-4 13a12 12 0 0 1-20 6l-6-7H39l-6 7a12 12 0 0 1-20-6L9 55a20 20 0 0 1 19-25zm-3 13v9h-9v8h9v9h8v-9h9v-8h-9v-9h-8zm42-2a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm10 10a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></svg></span><span class="btnTxt">PLAY<small>VS CPU &mdash; fight the computer</small></span></button>
+    <button class="menuBtn story" id="menuStory"><span class="btnIcon"><svg viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 6l12 26 28 3-21 19 6 28-25-15-25 15 6-28L10 35l28-3z"/></svg></span><span class="btnTxt">STORY MODE<small>tanod &bull; kapre &bull; manananggal &bull; boss buwaya</small></span></button>
     <button class="menuBtn multi" id="menuMulti"><span class="btnIcon"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" aria-hidden="true"><path d="M14 34a52 52 0 0 1 72 0M25 50a36 36 0 0 1 50 0M37 65a20 20 0 0 1 26 0"/><circle cx="50" cy="80" r="6" fill="currentColor" stroke="none"/></svg></span><span class="btnTxt">MULTIPLAYER<small>hotspot / online HOST &amp; JOIN &bull; same device</small></span></button>
     <button class="menuBtn set" id="menuSettings"><span class="btnIcon"><svg viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M43 8h14l3 13 11-6 10 10-6 11 13 3v14l-13 3 6 11-10 10-11-6-3 13H43l-3-13-11 6-10-10 6-11-13-3V39l13-3-6-11 10-10 11 6 3-13zm7 27a15 15 0 1 0 0 30 15 15 0 0 0 0-30z"/></svg></span><span class="btnTxt">SETTINGS<small>sound &bull; difficulty &bull; button opacity</small></span></button>
   </div>
   <div class="fighterStrip" id="fighterStrip"></div>
   <div class="menuFoot">&#9733; TAP A FIGHTER TO CHOOSE YOUR BARKADA &#9733;</div>
+</section>
+
+<section class="overlay" id="storyScreen">
+  <div class="storyWrap">
+    <div class="storyHead">
+      <button class="menuLink" id="storyBackBtn">&lsaquo; MAIN MENU</button>
+      <div class="logo" style="font-size:clamp(30px,6vw,52px)">STORY MODE</div>
+      <div class="storyStarsTotal" id="storyStarsTotal">&#9733; 0/40</div>
+    </div>
+    <div class="sub">Pilia imong fighter, pildia ang mga kontra sa Ormoc &mdash; 5 stars kung perfect, walay damage ug walay pildi nga round!</div>
+    <div class="storyPickLbl">IMONG FIGHTER</div>
+    <div class="storyPick" id="storyPick"></div>
+    <div class="storyGrid" id="storyGrid"></div>
+    <button class="menuLink" id="storyResetBtn" style="margin-top:10px">RESET STORY PROGRESS</button>
+  </div>
 </section>
 
 <section class="overlay" id="onlineScreen">
@@ -635,6 +690,19 @@ html,body{overscroll-behavior:none}
 </section>
 </div>
 
+<section class="overlay" id="storyResult">
+  <div class="storyResultPanel">
+    <h2 id="storyResultTitle">CHAPTER CLEAR!</h2>
+    <div class="storyResultStars" id="storyResultStars"></div>
+    <div class="storyResultTxt" id="storyResultTxt"></div>
+    <div class="storyResultBtns">
+      <button class="fightBtn" id="storyNextBtn">NEXT CHAPTER &rsaquo;</button>
+      <button class="small" id="storyRetryBtn">REPLAY</button>
+      <button class="small" id="storyChaptersBtn">CHAPTERS</button>
+    </div>
+  </div>
+</section>
+
 <div id="rotatePrompt" role="dialog" aria-label="Rotate phone to landscape">
   <div class="logo">BARKADA FIGHTER</div>
   <div class="rotatePhone" aria-hidden="true"></div>
@@ -656,7 +724,18 @@ const CH=[
 {id:'johndave',sleeve:'#e8e4da',name:'JOHNDAVE',color:'#facc15',hp:90,spd:1.1,pow:1.0,skill:{name:'Solar Flare',type:'stun',dmg:8,desc:'Blinds the enemy with a solar flare and stuns them open.'},ult:'Supernova Shades'},
 {id:'gro',sleeve:'#245c46',name:'GRO',color:'#34d399',hp:100,spd:1.0,pow:1.0,skill:{name:'Sonic Boom',type:'proj',dmg:13,desc:'Blasts sonic rings from his headset.'},ult:'Bass Drop Blast'},
 {id:'dave',sleeve:'#14161c',name:'DAVE',color:'#818cf8',hp:110,spd:.9,pow:1.15,skill:{name:'Kraken Grab',type:'grab',dmg:16,desc:'A kraken tentacle grabs and slams the enemy up close.'},ult:'Release the Kraken'},
-{id:'stevene',sleeve:'#1b2436',name:'STEVENE',color:'#60a5fa',hp:95,spd:1.2,pow:1.0,skill:{name:'Lightning Rush',type:'rush',dmg:15,desc:'Dashes in with a lightning-fast multi-hit rush.'},ult:'Thunder God Combo'}];
+{id:'stevene',sleeve:'#1b2436',name:'STEVENE',color:'#60a5fa',hp:95,spd:1.2,pow:1.0,skill:{name:'Lightning Rush',type:'rush',dmg:15,desc:'Dashes in with a lightning-fast multi-hit rush.'},ult:'Thunder God Combo'},
+/* STORY MODE enemies (indices 10+, not in character select) */
+{id:'tanod',sleeve:'#1e3a5f',name:'TANOD BERTO',color:'#facc15',hp:85,spd:.95,pow:.85,skill:{name:'Baton Rush',type:'dash',dmg:11,desc:'Barangay tanod baton rush.'},ult:'Curfew Enforcement'},
+{id:'tanod',sleeve:'#1e3a5f',name:'CHIEF DOMENG',color:'#facc15',hp:100,spd:1.0,pow:.95,skill:{name:'Baton Rush',type:'dash',dmg:13,desc:'Chief tanod baton rush.'},ult:'Barangay Lockdown'},
+{id:'kapre',sleeve:'#5b3a29',name:'KAPRE',color:'#a16207',hp:115,spd:.85,pow:1.1,skill:{name:'Cigar Smoke Wave',type:'wave',dmg:14,desc:'Kapre cigar smoke wave.'},ult:'Balete Giant Slam',hgtMul:1.08},
+{id:'manananggal',sleeve:'#7f1d1d',name:'MANANANGGAL',color:'#e11d48',hp:95,spd:1.15,pow:1.0,skill:{name:'Wing Slash Rush',type:'rush',dmg:14,desc:'Manananggal wing slash rush.'},ult:'Midnight Wing Storm'},
+{id:'manananggal',sleeve:'#7f1d1d',name:'ASWANG QUEEN',color:'#e11d48',hp:110,spd:1.2,pow:1.1,skill:{name:'Wing Slash Rush',type:'rush',dmg:16,desc:'Aswang queen wing slash.'},ult:'Aswang Midnight Feast'},
+{id:'kapre',sleeve:'#5b3a29',name:'KAPRE HARI',color:'#a16207',hp:130,spd:.9,pow:1.2,skill:{name:'Cigar Smoke Wave',type:'wave',dmg:16,desc:'Kapre king smoke wave.'},ult:'Hari sa Balete',hgtMul:1.14},
+{id:'buwaya',sleeve:'#e7dcc3',name:'BUWAYA JUNIOR',color:'#65a30d',hp:120,spd:.95,pow:1.15,skill:{name:'Buwaya Bite Grab',type:'grab',dmg:16,desc:'Crocodile bite grab.'},ult:'Crocodile Syndrome',hgtMul:1.05},
+{id:'buwaya',sleeve:'#e7dcc3',name:'BOSS BUWAYA',color:'#84cc16',hp:145,spd:1.0,pow:1.3,skill:{name:'Buwaya Bite Grab',type:'grab',dmg:18,desc:'Boss buwaya bite grab.'},ult:'Pinoy Crocodile Syndrome',hgtMul:1.14}];
+const PLAYABLE=10;
+let storyChapter=0,storyDiff=0,storyRoundHp=[],storyDone=false;
 const FRAMES=['idle0','idle1','idle2','idle3','walk0','walk1','walk2','walk3','run0','run1','run2','run3','jump0','jump1','punch0','punch1','kick','block','stance','defeated'];
 const imgs={};
 CH.forEach(c=>{imgs[c.id]={};FRAMES.forEach(f=>{const i=new Image();i.src=`assets/sprites/${c.id}/${f}.webp`;imgs[c.id][f]=i})});
@@ -699,7 +778,7 @@ function renderStages(pop){
 const $=s=>document.querySelector(s);
 let lastPick=[-1,-1];
 function renderGrid(){
-  $('#grid').innerHTML=CH.map((c,i)=>`<button class="card ${pick[0]===i?'sel1':''} ${pick[1]===i?'sel2':''}" data-i="${i}" title="${c.name} — ${c.skill.name}">
+  $('#grid').innerHTML=CH.slice(0,PLAYABLE).map((c,i)=>`<button class="card ${pick[0]===i?'sel1':''} ${pick[1]===i?'sel2':''}" data-i="${i}" title="${c.name} — ${c.skill.name}">
     <span class="tag tag1">P1</span><span class="tag tag2">${mode==='cpu'?'CPU':'P2'}</span>
     <img src="assets/sprites/${c.id}/idle0.webp" alt="${c.name}"><div class="nm" style="color:${c.color}">${c.name}</div></button>`).join('');
   document.querySelectorAll('#grid .card').forEach(el=>el.onclick=()=>{const i=+el.dataset.i;pick[activeSlot]=i;detailIdx=i;
@@ -824,16 +903,16 @@ let F=[],projs=[],parts=[],floats=[],beams=[],shake=0,roundNum=1,wins=[0,0],time
 function mkFighter(ci,side){const c=CH[ci];return{ci,c,x:side?720:240,y:GROUND,vy:0,vx:0,face:side?-1:1,
   hp:c.hp,max:c.hp,en:30,state:'idle',stun:0,atkT:0,atkKind:'punch',atkCd:0,skillCd:0,blocking:false,moving:0,animT:Math.random(),
   dashT:0,dashHit:false,invuln:0,aiT:0,aiPlan:{},hurtT:0,dead:false,jumpBuf:0,prevJump:false,blockT:0,landT:0,walkPhase:0,stepSide:0,idleSeed:side*2.7+ci*.37};}
-function startMatch(){stopBgm();stopIntro();wins=[0,0];roundNum=1;startRound();
+function startMatch(){stopBgm();stopIntro();wins=[0,0];roundNum=1;if(mode==='story'){storyRoundHp=[];storyDone=false;}startRound();
   document.body.classList.add('inFight');
-  $('#stageScreen').style.display='none';$('#charScreen').style.display='none';$('#fightScreen').style.display='block';
+  $('#stageScreen').style.display='none';$('#charScreen').style.display='none';$('#storyScreen').style.display='none';$('#storyResult').style.display='none';$('#fightScreen').style.display='block';
   $('#touch2').style.display=(mode==='2p'&&matchMedia('(pointer:coarse)').matches)?'flex':'none';
   window.scrollTo({top:0,behavior:'smooth'});}
 function startRound(){pressAt[0]={};pressAt[1]={};F=[mkFighter(pick[0],0),mkFighter(pick[1],1)];projs=[];parts=[];floats=[];beams=[];
   timer=roundTime;phase='intro';phaseT=4.15;introStep=-1;combo={n:0,who:-1,t:0};
   $('#n1').textContent=CH[pick[0]].name;$('#n2').textContent=CH[pick[1]].name;
   $('#lab1').textContent=mode==='guest'?'PLAYER 1 • HOST':'PLAYER 1';
-  $('#lab2').textContent=mode==='cpu'?'CPU':mode==='guest'?'YOU':mode==='host'?'PLAYER 2 • ONLINE':'PLAYER 2';
+  $('#lab2').textContent=mode==='cpu'?'CPU':mode==='story'?'STORY ENEMY':mode==='guest'?'YOU':mode==='host'?'PLAYER 2 • ONLINE':'PLAYER 2';
   [0,1].forEach(i=>{$('#pimg'+(i+1)).src=`assets/sprites/${CH[pick[i]].id}/idle0.webp`;
     $('#port'+(i+1)).style.background=i?'linear-gradient(180deg,#b91c1c,#450a0a)':'linear-gradient(180deg,#1d4ed8,#0b1e4b)';});
   announce('ROUND '+roundNum,850);sfx('round'+Math.min(3,roundNum));updateHUD();}
@@ -843,7 +922,7 @@ function announce(t,hold){const a=$('#announce');a.textContent=t;a.style.display
   clearTimeout(announce._t);if(hold!==0)announce._t=setTimeout(()=>a.style.display='none',hold||1100);}
 $('#startBtn').onclick=startMatch;
 $('#rematchBtn').onclick=()=>{if(mode==='guest'){netSend({t:'rematch'});announce('WAITING HOST...',1200);}else{if(mode==='host')netSend({t:'start',pick,stage});startMatch();}};
-$('#backBtn').onclick=()=>{if(isOnline()){netSend({t:'lobby'});enterLobby();}else showCharSelect();};
+$('#backBtn').onclick=()=>{if(mode==='story')showStory();else if(isOnline()){netSend({t:'lobby'});enterLobby();}else showCharSelect();};
 $('#pauseBtn').onclick=e=>{if(mode==='guest'){netSend({t:'pause'});return;}paused=!paused;e.target.textContent=paused?'Resume':'Pause';$('#pausePanel').style.display=paused?'flex':'none';if(paused)announce('PAUSED',0);else $('#announce').style.display='none';updateHUD();};
 $('#hudPause').onclick=()=>$('#pauseBtn').click();
 $('#fsBtn').onclick=async()=>{try{await document.documentElement.requestFullscreen();}catch(e){}try{await screen.orientation.lock('landscape');}catch(e){}};
@@ -957,7 +1036,7 @@ function useSkill(att,def,ult){
   updateHUD();}
 function aiControl(f,foe,dt){
   f.aiT-=dt;const dist=Math.abs(foe.x-f.x),dir=Math.sign(foe.x-f.x)||1;
-  const react=[.55,.38,.24][diff],aggro=[.35,.55,.8][diff];
+  const d=mode==='story'?storyDiff:diff;const react=[.55,.38,.24][d],aggro=[.35,.55,.8][d];
   if(f.aiT<=0){f.aiT=react*(0.7+Math.random()*.7);const r=Math.random();
     f.aiPlan={move:0,block:false};
     if(dist>330){f.aiPlan.move=dir;if(r<aggro*.55)f.aiPlan.act='skill';else if(r<aggro*.7)f.aiPlan.act='jump';}
@@ -966,7 +1045,7 @@ function aiControl(f,foe,dt){
       else if(r<aggro*.75)f.aiPlan.act='skill';else if(r<.92)f.aiPlan.block=true;else f.aiPlan.move=-dir;}
     if(f.en>=100&&dist<520&&Math.random()<.85)f.aiPlan.act='ult';
     // react to incoming projectile
-    if(projs.some(p=>p.att===foe&&Math.abs(p.x-f.x)<190)&&Math.random()<[.3,.55,.8][diff])
+    if(projs.some(p=>p.att===foe&&Math.abs(p.x-f.x)<190)&&Math.random()<[.3,.55,.8][d])
       f.aiPlan={move:0,block:Math.random()<.7,act:Math.random()<.3?'jump':null};
   }
   const inp={left:f.aiPlan.move<0,right:f.aiPlan.move>0,block:!!f.aiPlan.block};
@@ -1041,12 +1120,12 @@ function bodyCollision(){
 }
 function endRound(winner,loser){
   if(phase!=='fight')return;phase='ko';phaseT=3.4;loser.dead=true;loser.blocking=false;loser.moving=0;loser.atkT=0;loser.vy=-300;loser.vx=winner.face*230;
-  wins[F.indexOf(winner)]++;const perfect=winner.hp>=winner.max;announce(perfect?'PERFECT K.O.!':'K.O.!',1800);sfx('ko');if(perfect)setTimeout(()=>sfx('perfect'),450);shake=14;
+  wins[F.indexOf(winner)]++;if(mode==='story')storyRoundHp.push(winner===F[0]?Math.max(0,F[0].hp/F[0].max):0);const perfect=winner.hp>=winner.max;announce(perfect?'PERFECT K.O.!':'K.O.!',1800);sfx('ko');if(perfect)setTimeout(()=>sfx('perfect'),450);shake=14;
   sparks(loser.x,loser.y-130,'#fde047',50,420);updateHUD();}
 function timeUp(){if(phase!=='fight')return;
   const w=F[0].hp===F[1].hp?null:(F[0].hp>F[1].hp?F[0]:F[1]);
   phase='ko';phaseT=3.4;
-  if(w){wins[F.indexOf(w)]++;const loser=F[1-F.indexOf(w)];loser.dead=true;loser.blocking=false;loser.moving=0;announce('TIME UP!',1600);}else announce('DRAW!',1600);
+  if(w){wins[F.indexOf(w)]++;if(mode==='story')storyRoundHp.push(w===F[0]?Math.max(0,F[0].hp/F[0].max):0);const loser=F[1-F.indexOf(w)];loser.dead=true;loser.blocking=false;loser.moving=0;announce('TIME UP!',1600);}else announce('DRAW!',1600);
   updateHUD();}
 function updateHUD(){
   if(!F.length)return;
@@ -1073,10 +1152,11 @@ function update(dt){
   else if(phase==='ko'){phaseT-=dt;
     if(phaseT<=0){if(wins[0]>=2||wins[1]>=2){phase='matchend';
         const w=wins[0]>=2?0:1;announce(CH[pick[w]].name+' WINS!',0);beep(660,.4,'square',.16,440);
+        if(mode==='story')setTimeout(()=>storyMatchEnd(w),1400);
         setTimeout(()=>{if(phase==='matchend')announce(CH[pick[w]].name+' WINS!\nTap Rematch',0)},1600);}
       else{roundNum++;startRound();}}}
   const in0=phase==='fight'?inputFor(0):{};
-  const in1=phase==='fight'?(mode==='cpu'?aiControl(F[1],F[0],dt):mode==='host'?hostRemoteInput():inputFor(1)):{};
+  const in1=phase==='fight'?((mode==='cpu'||mode==='story')?aiControl(F[1],F[0],dt):mode==='host'?hostRemoteInput():inputFor(1)):{};
   stepFighter(F[0],F[1],in0,dt);stepFighter(F[1],F[0],in1,dt);bodyCollision();
   // projectiles
   projs=projs.filter(p=>{p.x+=p.vx*dt;p.spin+=dt*14;
@@ -1275,7 +1355,7 @@ function drawFighter(f){
   // Upright poses share one height; crouched/tucked poses are shorter in
   // bounding box but NOT bigger-bodied. Stance height is per character
   // because each unique posture crouches a different amount.
-  const STANCE_H={matres:130,cantago:146,kyle:166,chester:154,xyron:161,jude:149,johndave:154,gro:149,dave:149,stevene:138};
+  const STANCE_H={matres:130,cantago:146,kyle:166,chester:154,xyron:161,jude:149,johndave:154,gro:149,dave:149,stevene:138,tanod:162,kapre:172,manananggal:164,buwaya:164};
   const hgt=fr==='stance'?STANCE_H[f.c.id]
     :fr==='defeated'?120
     :fr.startsWith('walk')?166
@@ -1284,6 +1364,7 @@ function drawFighter(f){
     :fr==='kick'?158
     :fr.startsWith('punch')?156
     :fr==='block'?159:164;
+  const hgt2=hgt*(f.c.hgtMul||1);
   const wid=hgt*img.naturalWidth/img.naturalHeight;
   ctx.save();ctx.translate(f.x,f.y+16); // feet ON the stone floor (shadow line GROUND+16)
   if(f.dead&&f.y<GROUND-4)ctx.rotate(-f.face*.35); // airborne KO tumble; grounded = sitting defeated, no rotation
@@ -1298,7 +1379,7 @@ function drawFighter(f){
   if(f.landT>0&&f.y>=GROUND-1)ctx.scale(1.05,.94);               // landing squash
   if(f.invuln>0&&f.dashT>0)ctx.globalAlpha=.75;
   if(f.hurtT>0&&!f.blocking)ctx.filter='brightness(2.6) saturate(.4)';
-  ctx.drawImage(img,-wid/2,-hgt,wid,hgt);
+  ctx.drawImage(img,-wid*(f.c.hgtMul||1)/2,-hgt2,wid*(f.c.hgtMul||1),hgt2);
   ctx.filter='none';
   if(f.blocking)drawGuard(f);
   ctx.restore();
@@ -1365,7 +1446,7 @@ applySettings();renderStages();
   b.onclick=()=>{fn(+b.dataset.v);applySettings();sfx('select');}));
 document.querySelectorAll('.opacSlider').forEach(r=>r.addEventListener('input',()=>{btnOpacity=+r.value;applySettings();}));
 
-function hideAllScreens(){['#loadingScreen','#menuScreen','#settingsScreen','#stageScreen','#charScreen','#fightScreen','#onlineScreen','#lobbyScreen']
+function hideAllScreens(){['#loadingScreen','#menuScreen','#settingsScreen','#stageScreen','#charScreen','#fightScreen','#onlineScreen','#lobbyScreen','#storyScreen','#storyResult']
   .forEach(id=>$(id).style.display='none');}
 function showMenu(){phase='menu';document.body.classList.remove('inFight');hideAllScreens();menuBgm();
   $('#menuScreen').style.display='flex';window.scrollTo(0,0);}
@@ -1442,7 +1523,7 @@ addEventListener('keydown',e=>{
     const dir=e.key==='ArrowRight'?1:-1;
     if(stageVis){let i=STAGES.findIndex(x=>x.id===stage);
       i=(i+dir+STAGES.length)%STAGES.length;stage=STAGES[i].id;sfx('select');renderStages(true);}
-    else{pick[activeSlot]=(pick[activeSlot]+dir+CH.length)%CH.length;
+    else{pick[activeSlot]=(pick[activeSlot]+dir+PLAYABLE)%PLAYABLE;
       detailIdx=pick[activeSlot];sfx('select');syncSelect();}}
   else if(e.key==='Enter'){e.preventDefault();
     if(stageVis)$('#confirmStageBtn').click();
@@ -1455,11 +1536,103 @@ $('#menuSettings').onclick=()=>{sfx('select');$('#settingsScreen').style.display
 $('#settingsBack').onclick=()=>{sfx('select');$('#settingsScreen').style.display='none';};
 $('#fightMenuBtn').onclick=()=>{sfx('select');paused=false;$('#pauseBtn').textContent='Pause';$('#pausePanel').style.display='none';if(isOnline())leaveNet();showMenu();};
 const CARD_BG=['linear-gradient(180deg,#f7c948,#b7791f 60%,#7c4a03)','linear-gradient(180deg,#1d6fb8,#0d3f73 65%,#082a52)','linear-gradient(180deg,#159a6c,#0b5c46 65%,#063d30)','linear-gradient(180deg,#1d6fb8,#0d3f73 65%,#082a52)','linear-gradient(180deg,#7c3aed,#4c1d95 65%,#2e1065)','linear-gradient(180deg,#dc2626,#991b1b 65%,#5f0d0d)','linear-gradient(180deg,#b7791f,#7c4a03 65%,#4a2c02)','linear-gradient(180deg,#0f766e,#115e59 65%,#083f3a)','linear-gradient(180deg,#1d6fb8,#0d3f73 65%,#082a52)','linear-gradient(180deg,#2563eb,#1e3a8a 65%,#111c4d)'];
-function renderFighterStrip(){$('#fighterStrip').innerHTML=CH.map((c,i)=>
+function renderFighterStrip(){$('#fighterStrip').innerHTML=CH.slice(0,PLAYABLE).map((c,i)=>
   `<button data-i="${i}" class="${i===pick[0]?'sel':''}" style="background:${CARD_BG[i]}" title="Play as ${c.name}"><img src="assets/sprites/${c.id}/stance.webp" alt="${c.name}"><span>${c.name}</span></button>`).join('');
 document.querySelectorAll('#fighterStrip button').forEach(b=>b.onclick=()=>{
   pick[0]=+b.dataset.i;detailIdx=pick[0];activeSlot=1;sfx('select');renderFighterStrip();showSelect('cpu');});}
 renderFighterStrip();
+
+/* ---------- STORY MODE ---------- */
+const STORY=[
+ {enemy:10,stage:4,diff:0,place:'Ormoc Plaza'},
+ {enemy:11,stage:5,diff:0,place:'Stone Bridge'},
+ {enemy:12,stage:8,diff:1,place:'Lake Danao'},
+ {enemy:13,stage:6,diff:1,place:'Monument'},
+ {enemy:14,stage:7,diff:1,place:'Ormoc Baywalk'},
+ {enemy:15,stage:9,diff:2,place:'EVSU Gate'},
+ {enemy:16,stage:10,diff:2,place:'Ormoc Superdome'},
+ {enemy:17,stage:3,diff:2,place:'Ormoc Sign — FINAL BOSS'}];
+let storySave={unlocked:1,stars:[0,0,0,0,0,0,0,0],fighter:0};
+try{const sv=JSON.parse(localStorage.getItem('bf_story')||'null');
+  if(sv&&Array.isArray(sv.stars))storySave={unlocked:Math.min(8,Math.max(1,sv.unlocked||1)),
+    stars:STORY.map((_,i)=>Math.min(5,Math.max(0,sv.stars[i]||0))),
+    fighter:Math.min(PLAYABLE-1,Math.max(0,sv.fighter||0))};}catch(e){}
+function saveStory(){try{localStorage.setItem('bf_story',JSON.stringify(storySave));}catch(e){}}
+function starHtml(n){return '★'.repeat(n)+'<span class="off">'+'★'.repeat(5-n)+'</span>';}
+function renderStory(){
+  pick[0]=storySave.fighter;detailIdx=pick[0];
+  $('#storyStarsTotal').textContent='★ '+storySave.stars.reduce((a,b)=>a+b,0)+'/40';
+  $('#storyPick').innerHTML=CH.slice(0,PLAYABLE).map((c,i)=>
+    `<button data-i="${i}" class="${i===pick[0]?'sel':''}" title="Play as ${c.name}"><img src="assets/sprites/${c.id}/stance.webp" alt="${c.name}"><span>${c.name}</span></button>`).join('');
+  document.querySelectorAll('#storyPick button').forEach(b=>b.onclick=()=>{
+    storySave.fighter=+b.dataset.i;saveStory();sfx('select');renderStory();renderFighterStrip();});
+  $('#storyGrid').innerHTML=STORY.map((ch,i)=>{const e=CH[ch.enemy],locked=i>=storySave.unlocked;
+    return `<button class="storyCard ${locked?'locked':''} ${i===STORY.length-1?'boss':''}" data-ch="${i}">
+      <div class="ch">CHAPTER ${i+1}${i===STORY.length-1?' — BOSS':''}</div>
+      <img src="assets/sprites/${e.id}/stance.webp" alt="${e.name}">
+      <div class="nm" style="color:${e.color}">${locked?'???':e.name}</div>
+      <div class="st">${locked?'Locked — clear Chapter '+i:ch.place}</div>
+      <div class="stars">${starHtml(storySave.stars[i])}</div></button>`;}).join('');
+  document.querySelectorAll('#storyGrid .storyCard').forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.ch;
+    if(i>=storySave.unlocked){announce('LOCKED',700);return;}
+    sfx('fight');startStoryChapter(i);});
+}
+function showStory(){phase='menu';document.body.classList.remove('inFight');hideAllScreens();
+  renderStory();$('#storyScreen').style.display='flex';menuBgm();window.scrollTo(0,0);}
+function startStoryChapter(i){
+  storyChapter=i;const ch=STORY[i];
+  mode='story';storyDiff=ch.diff;stage=ch.stage;
+  pick=[storySave.fighter,ch.enemy];detailIdx=pick[0];
+  $('#storyResult').style.display='none';
+  startMatch();
+  setTimeout(()=>announce('CHAPTER '+(i+1)+' — '+CH[ch.enemy].name,1100),60);
+}
+function storyStarsCalc(){
+  const lost=wins[1],wonHp=storyRoundHp.filter(v=>v>0);
+  const avg=wonHp.length?wonHp.reduce((a,b)=>a+b,0)/wonHp.length:0;
+  const perfect=lost===0&&wonHp.length>=2&&wonHp.every(v=>v>=0.999);
+  let stars=1;
+  if(lost===0)stars++;
+  if(avg>=0.5)stars++;
+  if(avg>=0.8)stars++;
+  if(perfect)stars=5;
+  return{stars:Math.min(5,stars),avg,perfect,lost};
+}
+function storyMatchEnd(w){
+  if(storyDone)return;storyDone=true;
+  const ch=STORY[storyChapter],e=CH[ch.enemy];
+  const title=$('#storyResultTitle'),starsEl=$('#storyResultStars'),txt=$('#storyResultTxt');
+  if(w===0){
+    const r=storyStarsCalc();
+    const isNew=r.stars>storySave.stars[storyChapter];
+    storySave.stars[storyChapter]=Math.max(storySave.stars[storyChapter],r.stars);
+    storySave.unlocked=Math.max(storySave.unlocked,Math.min(STORY.length,storyChapter+2));
+    saveStory();
+    title.textContent=storyChapter===STORY.length-1?'BOSS BUWAYA DEFEATED!':'CHAPTER '+(storyChapter+1)+' CLEAR!';
+    starsEl.innerHTML=starHtml(r.stars);
+    txt.innerHTML=(r.perfect?'<b>PERFECT!</b> Walay damage, walay pildi nga round — 5 stars!<br>':'')+
+      'Nipildi nimo si <b>'+e.name+'</b> sa '+ch.place+'.<br>'+
+      'Rounds lost: '+r.lost+' &bull; HP left (avg): '+Math.round(r.avg*100)+'%'+
+      (isNew?'<br>Bag-ong best stars!':'')+
+      (storyChapter<STORY.length-1?'<br>Na-unlock ang Chapter '+(storyChapter+2)+'.':'<br>Human na ang story — Ormoc is safe, bai!');
+    $('#storyNextBtn').style.display=storyChapter<STORY.length-1?'':'none';
+    sfx('perfect');
+  }else{
+    title.textContent='PILDI KA, BAI';
+    starsEl.innerHTML=starHtml(0);
+    txt.innerHTML='Nipildi si <b>'+e.name+'</b> sa '+ch.place+'.<br>Try again — block, kick, ug skill sa sakto nga timing.';
+    $('#storyNextBtn').style.display='none';
+  }
+  $('#storyResult').style.display='flex';
+}
+$('#menuStory').onclick=()=>{sfx('select');showStory();};
+$('#storyBackBtn').onclick=()=>{sfx('select');mode='cpu';showMenu();};
+$('#storyResetBtn').onclick=()=>{storySave={unlocked:1,stars:[0,0,0,0,0,0,0,0],fighter:storySave.fighter};
+  saveStory();sfx('select');renderStory();};
+$('#storyNextBtn').onclick=()=>{sfx('fight');startStoryChapter(Math.min(STORY.length-1,storyChapter+1));};
+$('#storyRetryBtn').onclick=()=>{sfx('fight');startStoryChapter(storyChapter);};
+$('#storyChaptersBtn').onclick=()=>{sfx('select');showStory();};
 
 /* Loading: real progress over every sprite + stage asset */
 const LOAD_TIPS=[
@@ -1484,7 +1657,7 @@ function finishLoading(){if(loadFinished)return;loadFinished=true;
   setTimeout(()=>{clearInterval(tipTimer);
     $('#loadFill').style.width='100%';$('#loadPct').textContent='100%';
     $('#loadTxt').textContent='Ready!';
-    $('#loadTip').textContent='10 fighters loaded. Choose PLAY, MULTIPLAYER or SETTINGS.';
+    $('#loadTip').textContent='10 fighters loaded. Choose PLAY, STORY MODE, MULTIPLAYER or SETTINGS.';
     $('#pressStart').style.display='block';},wait);}
 loadImgs.forEach(im=>{if(im.complete)loadTick();
   else{im.addEventListener('load',loadTick,{once:true});
@@ -1587,7 +1760,7 @@ function renderLobby(){
   yr.textContent=net.myReady?'READY ✓':'NOT READY';yr.classList.toggle('ok',net.myReady);
   or.textContent=net.oppReady?'READY ✓':'NOT READY';or.classList.toggle('ok',net.oppReady);
   $('#readyBtn').textContent=net.myReady?'CANCEL READY':'READY!';
-  $('#lobbyGrid').innerHTML=CH.map((c,i)=>`<button class="card ${net.myPick===i?'sel1':''}" data-i="${i}" title="${c.name}">
+  $('#lobbyGrid').innerHTML=CH.slice(0,PLAYABLE).map((c,i)=>`<button class="card ${net.myPick===i?'sel1':''}" data-i="${i}" title="${c.name}">
     <img src="assets/sprites/${c.id}/idle0.webp" alt="${c.name}"><div class="nm" style="color:${c.color}">${c.name}</div></button>`).join('');
   document.querySelectorAll('#lobbyGrid .card').forEach(el=>el.onclick=()=>{
     net.myPick=+el.dataset.i;net.myReady=false;sfx('select');
@@ -1700,7 +1873,7 @@ function guestTick(dt){
   shake*=Math.pow(.001,dt);if(shake<.1)shake=0;
 }
 
-window.__bf={CH,startMatch,keys,touchIn,get sfxReady(){return Object.keys(sampleBufs)},playSample,get F(){return F},get phase(){return phase},get introStep(){return introStep},bodyCollision,sfx,useSkill,melee,setPick(a,b){pick=[a,b];syncSelect()},setStage(s){stage=s;renderStages()},get stage(){return stage},showMenu,showSelect,showStageSelect,showCharSelect,STAGES,get pick(){return pick},get activeSlot(){return activeSlot},get settings(){return{sound:soundOn,diff,shake:shakeOn,time:roundTime,opacity:btnOpacity}},get mode(){return mode},get net(){return net},showOnline,enterLobby,renderLobby,hostGame,joinGame,snapshot,applySnapshot,get remoteInp(){return remoteInp},get intro(){return{played:introPlayed,paused:introAudio.paused,currentTime:introAudio.currentTime,duration:introAudio.duration,readyState:introAudio.readyState}},get bgm(){return{wanted:bgmWanted,paused:bgmAudio.paused,currentTime:bgmAudio.currentTime,duration:bgmAudio.duration,loop:bgmAudio.loop,volume:bgmAudio.volume}}};
+window.__bf={CH,startMatch,keys,touchIn,get sfxReady(){return Object.keys(sampleBufs)},playSample,get F(){return F},get phase(){return phase},get introStep(){return introStep},bodyCollision,sfx,useSkill,melee,setPick(a,b){pick=[a,b];syncSelect()},setStage(s){stage=s;renderStages()},get stage(){return stage},showMenu,showSelect,showStageSelect,showCharSelect,STAGES,get pick(){return pick},get activeSlot(){return activeSlot},get settings(){return{sound:soundOn,diff,shake:shakeOn,time:roundTime,opacity:btnOpacity}},get mode(){return mode},get net(){return net},showOnline,enterLobby,renderLobby,hostGame,joinGame,snapshot,applySnapshot,get remoteInp(){return remoteInp},get intro(){return{played:introPlayed,paused:introAudio.paused,currentTime:introAudio.currentTime,duration:introAudio.duration,readyState:introAudio.readyState}},get story(){return{chapter:storyChapter,save:storySave,roundHp:storyRoundHp}},showStory,startStoryChapter,storyStarsCalc,STORY,get bgm(){return{wanted:bgmWanted,paused:bgmAudio.paused,currentTime:bgmAudio.currentTime,duration:bgmAudio.duration,loop:bgmAudio.loop,volume:bgmAudio.volume}}};
 {const q=new URLSearchParams(location.search);
  if(q.has('stage'))window.__bf.setStage(+q.get('stage'));
  if(q.has('fight')){$('#loadingScreen').style.display='none';setTimeout(startMatch,300);}
