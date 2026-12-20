@@ -83,6 +83,9 @@ canvas{width:100%;height:100%;display:block}
 .vsLbl{font-weight:900;font-style:italic;font-size:clamp(15px,2.8vw,26px);line-height:1;color:#fbbf24;text-shadow:0 2px 0 #7c2d12,0 3px 7px #000}
 @media(max-width:560px){.hud{padding:6px 6px 0;gap:4px}.portrait{width:44px;height:52px}.namePlate{min-width:96px;width:62%}.timer{padding:0 6px}.enbar{max-width:52%}}
 #announce{position:absolute;animation:annPop .28s ease-out;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;font-size:clamp(38px,10vw,96px);font-weight:900;font-style:italic;color:#fff;text-shadow:0 4px 0 #9f1239,0 8px 24px #000;letter-spacing:2px;text-align:center}
+/* Winner text A Medium (user pick): smaller than other announces, Tap Rematch small below */
+#announce.winnerAnn{flex-direction:column;font-size:clamp(28px,6vw,68px);line-height:1.05;letter-spacing:1px;padding:0 16px;box-sizing:border-box}
+#announce .annSub{font-size:.42em;font-weight:800;letter-spacing:1px;margin-top:.18em;text-shadow:0 3px 0 #9f1239,0 6px 16px #000}
 #combo{position:absolute;top:22%;font-size:clamp(20px,5vw,42px);font-weight:900;font-style:italic;color:#fde047;text-shadow:0 3px 0 #b45309,0 6px 16px #000;pointer-events:none;display:none}
 .topBtns{display:flex;gap:8px;justify-content:center;margin:10px 0}
 @keyframes annPop{0%{transform:scale(1.65);opacity:0}55%{transform:scale(.96);opacity:1}100%{transform:scale(1)}}
@@ -922,7 +925,7 @@ function startRound(){pressAt[0]={};pressAt[1]={};F=[mkFighter(pick[0],0),mkFigh
     $('#port'+(i+1)).style.background=i?'linear-gradient(180deg,#b91c1c,#450a0a)':'linear-gradient(180deg,#1d4ed8,#0b1e4b)';});
   announce('ROUND '+roundNum,850);sfx('round'+Math.min(3,roundNum));updateHUD();}
 let annSeq=0,annTxt='',annUntil=0;
-function announce(t,hold){const a=$('#announce');a.textContent=t;a.style.display='none';void a.offsetWidth;a.style.display='flex';
+function announce(t,hold){const a=$('#announce');const win=/ WINS!/.test(t);a.classList.toggle('winnerAnn',win);a.style.fontSize='';if(win){const p=t.split('\n');a.textContent='';const m=document.createElement('div');m.style.whiteSpace='nowrap';m.textContent=p[0];a.append(m);if(p.length>1){const s=document.createElement('div');s.className='annSub';s.textContent=p.slice(1).join(' ');a.append(s);}}else a.textContent=t;a.style.display='none';void a.offsetWidth;a.style.display='flex';if(win){const m=a.firstChild,maxW=a.clientWidth*.94;if(m.scrollWidth>maxW)a.style.fontSize=(parseFloat(getComputedStyle(a).fontSize)*maxW/m.scrollWidth)+'px';}
   annSeq++;annTxt=t;annUntil=hold===0?Infinity:performance.now()+(hold||1100);
   clearTimeout(announce._t);if(hold!==0)announce._t=setTimeout(()=>a.style.display='none',hold||1100);}
 $('#startBtn').onclick=startMatch;
