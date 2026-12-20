@@ -726,8 +726,8 @@ const CH=[
 {id:'dave',sleeve:'#14161c',name:'DAVE',color:'#818cf8',hp:110,spd:.9,pow:1.15,skill:{name:'Kraken Grab',type:'grab',dmg:16,desc:'A kraken tentacle grabs and slams the enemy up close.'},ult:'Release the Kraken'},
 {id:'stevene',sleeve:'#1b2436',name:'STEVENE',color:'#60a5fa',hp:95,spd:1.2,pow:1.0,skill:{name:'Lightning Rush',type:'rush',dmg:15,desc:'Dashes in with a lightning-fast multi-hit rush.'},ult:'Thunder God Combo'},
 /* STORY MODE enemies (indices 10+, not in character select) */
-{id:'tanod',sleeve:'#1e3a5f',name:'TANOD BERTO',color:'#facc15',hp:85,spd:.95,pow:.85,skill:{name:'Bunal Baton',type:'bunal',dmg:11,desc:'Bunal! Baton strike — ma-stun ka 1.2s kung maigo. Block aron dili ma-stun.'},ult:'Curfew Enforcement'},
-{id:'tanod',sleeve:'#1e3a5f',name:'CHIEF DOMENG',color:'#facc15',hp:100,spd:1.0,pow:.95,skill:{name:'Chief Bunal Baton',type:'bunal',dmg:13,desc:'Chief bunal! Kusog baton strike — ma-stun ka 1.2s kung maigo. Block aron dili ma-stun.'},ult:'Barangay Lockdown'},
+{id:'tanod',sleeve:'#1e3a5f',name:'TANOD BERTO',color:'#facc15',hp:85,spd:.95,pow:.85,skill:{name:'Bunal Baton',type:'bunal',dmg:11,desc:'Bunal! Baton strike — ma-stun ka 1.2s kung maigo. Block aron dili ma-stun.'},ult:'Curfew Enforcement',hgtMul:.8},
+{id:'tanod',sleeve:'#1e3a5f',name:'CHIEF DOMENG',color:'#facc15',hp:100,spd:1.0,pow:.95,skill:{name:'Chief Bunal Baton',type:'bunal',dmg:13,desc:'Chief bunal! Kusog baton strike — ma-stun ka 1.2s kung maigo. Block aron dili ma-stun.'},ult:'Barangay Lockdown',hgtMul:.8},
 {id:'kapre',sleeve:'#5b3a29',name:'KAPRE',color:'#a16207',hp:115,spd:.85,pow:1.1,skill:{name:'Cigar Smoke Wave',type:'wave',dmg:14,desc:'Kapre cigar smoke wave.'},ult:'Balete Giant Slam',hgtMul:1.08},
 {id:'manananggal',sleeve:'#7f1d1d',name:'MANANANGGAL',color:'#e11d48',hp:95,spd:1.15,pow:1.0,skill:{name:'Wing Slash Rush',type:'rush',dmg:14,desc:'Manananggal wing slash rush.'},ult:'Midnight Wing Storm'},
 {id:'manananggal',sleeve:'#7f1d1d',name:'ASWANG QUEEN',color:'#e11d48',hp:110,spd:1.2,pow:1.1,skill:{name:'Wing Slash Rush',type:'rush',dmg:16,desc:'Aswang queen wing slash.'},ult:'Aswang Midnight Feast'},
@@ -1045,10 +1045,10 @@ function aiControl(f,foe,dt){
     f.aiPlan={move:0,block:false};
     const bunal=f.c.skill.type==='bunal';
     if(dist>330){f.aiPlan.move=dir;if(r<aggro*.55&&!bunal)f.aiPlan.act='skill';else if(r<aggro*.7)f.aiPlan.act='jump';}
-    else if(dist>130){f.aiPlan.move=dir;if(r<aggro*.4&&(!bunal||dist<215))f.aiPlan.act='skill';else if(r<aggro*.55)f.aiPlan.act='kick';else if(r<aggro*.65)f.aiPlan.act='heavy';}
+    else if(dist>130){f.aiPlan.move=dir;if(r<aggro*.4&&(!bunal||dist<185))f.aiPlan.act='skill';else if(r<aggro*.55)f.aiPlan.act='kick';else if(r<aggro*.65)f.aiPlan.act='heavy';}
     else{if(r<aggro*.55){const q=Math.random();f.aiPlan.act=q<.45?'light':q<.75?'kick':'heavy';}
       else if(r<aggro*.75)f.aiPlan.act='skill';else if(r<.92)f.aiPlan.block=true;else f.aiPlan.move=-dir;}
-    if(f.en>=100&&dist<(bunal?240:520)&&Math.random()<.85)f.aiPlan.act='ult';
+    if(f.en>=100&&dist<(bunal?205:520)&&Math.random()<.85)f.aiPlan.act='ult';
     // react to incoming projectile
     if(projs.some(p=>p.att===foe&&Math.abs(p.x-f.x)<190)&&Math.random()<[.3,.55,.8][d])
       f.aiPlan={move:0,block:Math.random()<.7,act:Math.random()<.3?'jump':null};
@@ -1097,10 +1097,10 @@ function stepFighter(f,foe,inp,dt){
     if(f.dashT<=0)f.vx*=.25;}
   if(f.bunalT>0){f.bunalT-=dt;
     if(f.bunalT<=0&&phase==='fight'&&!f.dead){const ult=f.bunalUlt,dir=f.face;
-      bunalFx.push({x:f.x+dir*58,y:f.y-138,dir,t:.26,big:ult});
+      bunalFx.push({x:f.x+dir*46,y:f.y-110,dir,t:.26,big:ult});
       sfx('swingHeavy');
       const dx=(foe.x-f.x)*dir;
-      if(dx>-16&&dx<(ult?225:198)&&Math.abs(foe.y-f.y)<165){
+      if(dx>-16&&dx<(ult?192:168)&&Math.abs(foe.y-f.y)<150){
         const hit=dealDamage(f,foe,f.bunalDmg,{kb:ult?380:240,stun:ult?1.8:1.2});
         if(hit&&!foe.lastBlocked&&!foe.dead){floats.push({x:foe.x,y:foe.y-248,t:0,txt:'STUNNED!',color:'#fde047'});
           sparks(foe.x,foe.y-168,'#fde047',18,200);sfx('hitHeavy');}
@@ -1229,7 +1229,7 @@ function drawStoneFloor(){
 /* Strong, clearly visible ground shadow under each fighter (shrinks/fades in the air) */
 function drawShadow(f){
   const air=Math.max(0,GROUND-f.y);
-  const sc=Math.max(.38,1-air/380);
+  const sc=Math.max(.38,1-air/380)*(f.c.id==='tanod'?.8:1);
   const a=Math.max(.28,.72-air/620);
   const cx=f.x+10*sc, cy=GROUND+16;
   // soft outer pool
@@ -1429,7 +1429,7 @@ function draw(){
     ctx.restore();});
   // tanod bunal baton arc
   bunalFx.forEach(b=>{ctx.save();ctx.translate(b.x,b.y);ctx.scale(b.dir,1);
-    const p=1-b.t/.26,R=b.big?128:104;
+    const p=1-b.t/.26,R=b.big?102:83;
     ctx.globalAlpha=Math.min(1,b.t*5);
     ctx.strokeStyle='rgba(253,224,71,.85)';ctx.lineWidth=b.big?20:15;ctx.lineCap='round';
     ctx.beginPath();ctx.arc(0,0,R,-2.15+p*2.5,-1.55+p*2.5);ctx.stroke();
