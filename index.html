@@ -738,10 +738,15 @@ syncSelect();
 /* ---------- AUDIO ---------- */
 let AC=null,soundOn=true;
 /* User-supplied samples: hit = universfield punch, swing/miss = freesound fist punch/kick whoosh, block = freesound place, fight = voicebosch deep voice */
-const SAMPLE_SRC={hit:'assets/sfx/hit-punch.mp3',swing:'assets/sfx/swing-whoosh.mp3',block:'assets/sfx/block-place.mp3',fight:'assets/sfx/fight-announcer.mp3',round1:'assets/sfx/round1-announcer.mp3',intro:'assets/sfx/intro-energetic.mp3'};
+const SAMPLE_SRC={hit:'assets/sfx/hit-punch.mp3',swing:'assets/sfx/swing-whoosh.mp3',block:'assets/sfx/block-place.mp3',fight:'assets/sfx/fight-announcer.mp3',round1:'assets/sfx/round1-announcer.mp3',intro:'assets/sfx/intro-energetic.mp3',click:'assets/sfx/click-drum-tick.mp3',perfect:'assets/sfx/perfect.mp3'};
 /* Enhanced C intro: HTMLAudio so it plays instantly on the PRESS START tap (autoplay-safe) */
 const introAudio=new Audio(SAMPLE_SRC.intro);introAudio.preload='auto';introAudio.volume=1;
 let introPlayed=false;
+/* Brazilian funk beat (user upload, 3.6s loop) as low-volume menu/fight BGM */
+const bgmAudio=new Audio('assets/sfx/bgm-funk.mp3');bgmAudio.loop=true;bgmAudio.preload='auto';bgmAudio.volume=.16;
+let bgmWanted=false;
+function syncBgm(){try{if(soundOn&&bgmWanted){const p=bgmAudio.play();if(p&&p.catch)p.catch(()=>{});}else bgmAudio.pause();}catch(e){}}
+function startBgm(){bgmWanted=true;syncBgm();}
 function playIntro(){if(!soundOn||introPlayed)return;introPlayed=true;
   try{introAudio.currentTime=0;const p=introAudio.play();
     if(p&&p.catch)p.catch(()=>{if(!playSample('intro',1,1))beep(880,.3,'square',.18,220);});
@@ -786,10 +791,11 @@ function sfx(n){if(!soundOn)return;
   else if(n==='round1'){if(!playSample('round1',1,1)){beep(660,.14,'square',.14);setTimeout(()=>beep(990,.16,'square',.14),140);}}
   else if(n==='ko'){beep(65,.85,'sawtooth',.34,-25);noise(.7,.34,180,.7,'lowpass');setTimeout(()=>beep(98,.6,'square',.18,-40),180);}
   else if(n==='intro'){playIntro();}
-  else if(n==='select'){/* soft arcade select: gentle sine blip, low volume */
-    beep(587,.09,'sine',.05,180);setTimeout(()=>beep(880,.11,'sine',.045,120),45);}
+  else if(n==='perfect'){if(!playSample('perfect',1,1)){[660,880,1100,1320].forEach((f,i)=>setTimeout(()=>beep(f,.25,'triangle',.16),i*110));}}
+  else if(n==='select'){/* H Drum Tick (user pick) UI click */
+    if(!playSample('click',.9,1)){beep(587,.09,'sine',.05,180);}}
 }
-$('#soundBtn').onclick=e=>{soundOn=!soundOn;if(!soundOn)stopIntro();e.target.textContent='Sound: '+(soundOn?'ON':'OFF');applySettings();};
+$('#soundBtn').onclick=e=>{soundOn=!soundOn;if(!soundOn)stopIntro();syncBgm();e.target.textContent='Sound: '+(soundOn?'ON':'OFF');applySettings();};
 
 /* ---------- FIGHT ---------- */
 const cv=$('#cv'),ctx=cv.getContext('2d'),W=960,H=540,GROUND=462;
@@ -1014,7 +1020,7 @@ function bodyCollision(){
 }
 function endRound(winner,loser){
   if(phase!=='fight')return;phase='ko';phaseT=3.4;loser.dead=true;loser.blocking=false;loser.moving=0;loser.atkT=0;loser.vy=-300;loser.vx=winner.face*230;
-  wins[F.indexOf(winner)]++;announce('K.O.!',1800);sfx('ko');shake=14;
+  wins[F.indexOf(winner)]++;const perfect=winner.hp>=winner.max;announce(perfect?'PERFECT K.O.!':'K.O.!',1800);sfx('ko');if(perfect)setTimeout(()=>sfx('perfect'),450);shake=14;
   sparks(loser.x,loser.y-130,'#fde047',50,420);updateHUD();}
 function timeUp(){if(phase!=='fight')return;
   const w=F[0].hp===F[1].hp?null:(F[0].hp>F[1].hp?F[0]:F[1]);
@@ -1333,7 +1339,7 @@ try{const sv=JSON.parse(localStorage.getItem('bf_settings')||'null');
   if(sv){soundOn=sv.sound!==false;diff=[0,1,2].includes(sv.diff)?sv.diff:1;
     shakeOn=sv.shake!==false;roundTime=sv.time===60?60:99;btnOpacity=Math.min(100,Math.max(20,+sv.opacity||100));}}catch(e){}
 applySettings();renderStages();
-[['segSound',v=>{soundOn=!!v;if(!soundOn)stopIntro();}],['segDiff',v=>diff=v],['segShake',v=>shakeOn=!!v],['segTime',v=>roundTime=v]]
+[['segSound',v=>{soundOn=!!v;if(!soundOn)stopIntro();syncBgm();}],['segDiff',v=>diff=v],['segShake',v=>shakeOn=!!v],['segTime',v=>roundTime=v]]
 .forEach(([id,fn])=>document.querySelectorAll('#'+id+' button').forEach(b=>
   b.onclick=()=>{fn(+b.dataset.v);applySettings();sfx('select');}));
 document.querySelectorAll('.opacSlider').forEach(r=>r.addEventListener('input',()=>{btnOpacity=+r.value;applySettings();}));
@@ -1463,7 +1469,7 @@ loadImgs.forEach(im=>{if(im.complete)loadTick();
   else{im.addEventListener('load',loadTick,{once:true});
        im.addEventListener('error',loadTick,{once:true});}});
 setTimeout(finishLoading,10000); /* never trap the player on the loading screen */
-$('#pressStart').onclick=()=>{sfx('intro');showMenu();};
+$('#pressStart').onclick=()=>{try{audio();}catch(e){}sfx('intro');showMenu();bgmWanted=true;setTimeout(syncBgm,soundOn?4000:0);};
 addEventListener('keydown',e=>{if($('#pressStart').style.display==='block'&&
   (e.key==='Enter'||e.key===' ')){e.preventDefault();$('#pressStart').click();}});
 /* ---------- HOTSPOT / ONLINE MULTIPLAYER (PeerJS, host-authoritative) ----------
@@ -1671,7 +1677,7 @@ function guestTick(dt){
   shake*=Math.pow(.001,dt);if(shake<.1)shake=0;
 }
 
-window.__bf={CH,startMatch,keys,touchIn,get sfxReady(){return Object.keys(sampleBufs)},playSample,get F(){return F},get phase(){return phase},get introStep(){return introStep},bodyCollision,sfx,useSkill,melee,setPick(a,b){pick=[a,b];syncSelect()},setStage(s){stage=s;renderStages()},get stage(){return stage},showMenu,showSelect,showStageSelect,showCharSelect,STAGES,get pick(){return pick},get activeSlot(){return activeSlot},get settings(){return{sound:soundOn,diff,shake:shakeOn,time:roundTime,opacity:btnOpacity}},get mode(){return mode},get net(){return net},showOnline,enterLobby,renderLobby,hostGame,joinGame,snapshot,applySnapshot,get remoteInp(){return remoteInp},get intro(){return{played:introPlayed,paused:introAudio.paused,currentTime:introAudio.currentTime,duration:introAudio.duration,readyState:introAudio.readyState}}};
+window.__bf={CH,startMatch,keys,touchIn,get sfxReady(){return Object.keys(sampleBufs)},playSample,get F(){return F},get phase(){return phase},get introStep(){return introStep},bodyCollision,sfx,useSkill,melee,setPick(a,b){pick=[a,b];syncSelect()},setStage(s){stage=s;renderStages()},get stage(){return stage},showMenu,showSelect,showStageSelect,showCharSelect,STAGES,get pick(){return pick},get activeSlot(){return activeSlot},get settings(){return{sound:soundOn,diff,shake:shakeOn,time:roundTime,opacity:btnOpacity}},get mode(){return mode},get net(){return net},showOnline,enterLobby,renderLobby,hostGame,joinGame,snapshot,applySnapshot,get remoteInp(){return remoteInp},get bgm(){return{paused:bgmAudio.paused,volume:bgmAudio.volume,loop:bgmAudio.loop,currentTime:bgmAudio.currentTime,duration:bgmAudio.duration,wanted:bgmWanted}},startBgm,syncBgm,get intro(){return{played:introPlayed,paused:introAudio.paused,currentTime:introAudio.currentTime,duration:introAudio.duration,readyState:introAudio.readyState}}};
 {const q=new URLSearchParams(location.search);
  if(q.has('stage'))window.__bf.setStage(+q.get('stage'));
  if(q.has('fight')){$('#loadingScreen').style.display='none';setTimeout(startMatch,300);}
