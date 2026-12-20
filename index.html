@@ -739,6 +739,7 @@ let storyChapter=0,storyDiff=0,storyRoundHp=[],storyDone=false;
 const FRAMES=['idle0','idle1','idle2','idle3','walk0','walk1','walk2','walk3','run0','run1','run2','run3','jump0','jump1','punch0','punch1','kick','block','stance','defeated'];
 const imgs={};
 CH.forEach(c=>{imgs[c.id]={};FRAMES.forEach(f=>{const i=new Image();i.src=`assets/sprites/${c.id}/${f}.webp`;imgs[c.id][f]=i})});
+['bunal0','bunal1'].forEach(f=>{const i=new Image();i.src=`assets/sprites/tanod/${f}.webp`;imgs.tanod[f]=i}); // kamot nagkupot baton
 let mode='cpu',diff=1,stage=3,pick=[0,8],activeSlot=0,detailIdx=0;
 let shakeOn=true,roundTime=99,btnOpacity=100;
 const stageImgs={3:new Image(),4:new Image(),5:new Image(),6:new Image(),7:new Image(),8:new Image(),9:new Image(),10:new Image()};
@@ -1345,7 +1346,7 @@ function drawStage(){
 function frameFor(f){
   if(f.dead)return f.y<GROUND-4?'jump1':'defeated';
   if(f.blocking)return'block';
-  if(f.atkT>0)return f.atkKind==='kick'?'kick':f.atkKind==='bunal'?(f.bunalT>0?'punch0':'punch1'):f.atkT>.16?'punch0':'punch1';
+  if(f.atkT>0)return f.atkKind==='kick'?'kick':f.atkKind==='bunal'?(f.bunalT>0?'bunal0':'bunal1'):f.atkT>.16?'punch0':'punch1';
   if(f.y<GROUND-4)return f.vy<0?'jump0':'jump1';
   if(f.dashT>0)return'run'+(Math.floor(f.animT*16)%4);
   if(f.moving){const back=f.moving!==f.face;const idx=Math.floor(f.walkPhase)%4;return 'walk'+(back?(4-idx)%4:idx);}
@@ -1377,6 +1378,8 @@ function drawFighter(f){
     :fr.startsWith('jump')?138
     :fr.startsWith('run')?153
     :fr==='kick'?158
+    :fr==='bunal0'?188
+    :fr==='bunal1'?170
     :fr.startsWith('punch')?156
     :fr==='block'?159:164;
   const hgt2=hgt*(f.c.hgtMul||1);
@@ -1432,11 +1435,7 @@ function draw(){
     ctx.beginPath();ctx.arc(0,0,R,-2.15+p*2.5,-1.55+p*2.5);ctx.stroke();
     ctx.strokeStyle='#fff';ctx.lineWidth=6;
     ctx.beginPath();ctx.arc(0,0,R,-1.95+p*2.5,-1.5+p*2.5);ctx.stroke();
-    const a=-1.5+p*2.5; // baton stick at arc tip
-    ctx.strokeStyle='#7c4a21';ctx.lineWidth=9;
-    ctx.beginPath();ctx.moveTo(Math.cos(a)*(R-46),Math.sin(a)*(R-46));
-    ctx.lineTo(Math.cos(a)*(R+16),Math.sin(a)*(R+16));ctx.stroke();
-    ctx.restore();});
+    ctx.restore();}); // swoosh only — baton is in the tanod's hand (bunal1 sprite)
   // projectiles
   projs.forEach(p=>{ctx.save();ctx.translate(p.x,p.y);
     const grd=ctx.createRadialGradient(0,0,2,0,0,p.r);
