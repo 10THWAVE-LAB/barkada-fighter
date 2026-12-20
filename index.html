@@ -786,7 +786,8 @@ function sfx(n){if(!soundOn)return;
   else if(n==='round1'){if(!playSample('round1',1,1)){beep(660,.14,'square',.14);setTimeout(()=>beep(990,.16,'square',.14),140);}}
   else if(n==='ko'){beep(65,.85,'sawtooth',.34,-25);noise(.7,.34,180,.7,'lowpass');setTimeout(()=>beep(98,.6,'square',.18,-40),180);}
   else if(n==='intro'){playIntro();}
-  else if(n==='select'){beep(660,.07,'square',.1);setTimeout(()=>beep(990,.09,'square',.1),55);}
+  else if(n==='select'){/* soft arcade select: gentle sine blip, low volume */
+    beep(587,.09,'sine',.05,180);setTimeout(()=>beep(880,.11,'sine',.045,120),45);}
 }
 $('#soundBtn').onclick=e=>{soundOn=!soundOn;if(!soundOn)stopIntro();e.target.textContent='Sound: '+(soundOn?'ON':'OFF');applySettings();};
 
