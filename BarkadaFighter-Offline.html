@@ -861,6 +861,7 @@ function stopBgm(){bgmWanted=false;
     else bgmAudio.volume=Math.max(0,v0*(1-k));},30);}
 function pauseBgm(){if(bgmFadeT){clearInterval(bgmFadeT);bgmFadeT=null;}
   try{bgmAudio.pause();}catch(e){}bgmAudio.volume=BGM_VOL;}
+function winnerBgm(){setTimeout(()=>{if(phase==='matchend')menuBgm();},2600);}
 introAudio.addEventListener('ended',maybeStartBgm);
 function playIntro(){if(!soundOn||introPlayed)return;introPlayed=true;
   try{introAudio.currentTime=0;const p=introAudio.play();
@@ -1182,7 +1183,7 @@ function update(dt){
   else if(phase==='fight'){timer-=dt;if(timer<=0){timer=0;timeUp();}updateHUD();}
   else if(phase==='ko'){phaseT-=dt;
     if(phaseT<=0){if(wins[0]>=2||wins[1]>=2){phase='matchend';
-        const w=wins[0]>=2?0:1;announce(CH[pick[w]].name+' WINS!',0);winnerSfx(pick[w]);
+        const w=wins[0]>=2?0:1;announce(CH[pick[w]].name+' WINS!',0);winnerSfx(pick[w]);winnerBgm();
         if(mode==='story')setTimeout(()=>storyMatchEnd(w),1400);
         setTimeout(()=>{if(phase==='matchend')announce(CH[pick[w]].name+' WINS!\nTap Rematch',0)},1600);}
       else{roundNum++;startRound();}}}
@@ -1901,7 +1902,7 @@ function applySnapshot(st){
       else if(st.ann.txt==='ROUND 2')sfx('round2');
       else if(st.ann.txt==='ROUND 3')sfx('round3');
       else if(st.ann.txt==='1')sfx('count');
-      else{const wm=st.ann.txt.match(/^(.+) WINS!$/);if(wm){const wi=CH.findIndex(c=>c.name===wm[1]);if(wi>=0)winnerSfx(wi);}}}}
+      else{const wm=st.ann.txt.match(/^(.+) WINS!$/);if(wm){const wi=CH.findIndex(c=>c.name===wm[1]);if(wi>=0){winnerSfx(wi);winnerBgm();}}}}}
   updateHUD();
 }
 function hostRemoteInput(){
